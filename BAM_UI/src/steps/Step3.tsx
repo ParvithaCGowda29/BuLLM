@@ -178,7 +178,7 @@ export function TemplateFooter({ snap, info }: StepProps) {
   const n = r.wf.activities.filter(x => x.key !== 'D').length
   return <FootIn title={failed ? 'A check failed' : `${n} of ${n} checks passed`} line={failed ? 'Retry runs the checks again; your edits are kept' : `manifest.json ${r.m?.version} · review it, then approve`}>
     {failed ? <RetryRun snap={snap} info={info} screen="4.2" />
-      : <GateButton action="approve" {...tips('4.2', 'Approve')} reason={approveReason}
+      : <GateButton action="approve" icon="circle-check" {...tips('4.2', 'Approve')} reason={approveReason}
           onClick={() => { if (draft !== undefined && !dirty) setDrafts({ manifest: undefined }); approve({ template: templateKey(r.wf) }); goScreen('4.3') }}>Approve</GateButton>}</FootIn>
 }
 /** Translate footer: Edit focuses the code editor; Approve approves the manifest and its translated code for this hash
@@ -194,7 +194,7 @@ export function TranslateFooter({ snap, info }: StepProps) {
   return <FootIn title={r.approved ? `Approved for ${r.m ? shortHash(r.m.hash) : 'this hash'}` : r.m ? 'Artifact ready for isolated validation' : 'No translated artifact yet'}
     line={r.approved ? `Approved ${fmtTime(r.wf!.approval!.at)}` : 'Approves this manifest and its code for the sandbox run'}>
     {r.wf?.status === 'failed' ? <RetryRun snap={snap} info={info} screen="4.3" />
-      : <GateButton action="validate" {...tips('4.3', 'Approve')} reason={reason} busy={busy === 'Approve artifact'} successKey={r.approved ? r.wf?.approval?.at : undefined} onClick={go}>Approve</GateButton>}</FootIn>
+      : <GateButton action="validate" icon="circle-check" {...tips('4.3', 'Approve')} reason={reason} busy={busy === 'Approve artifact'} successKey={r.approved ? r.wf?.approval?.at : undefined} onClick={go}>Approve</GateButton>}</FootIn>
 }
 
 // ---- Template run history (client-side: the backend keeps only the current run) ------------------------------------

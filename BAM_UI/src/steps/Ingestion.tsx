@@ -222,7 +222,7 @@ export function IngestReviewFooter({ snap }: { snap: Snapshot }) {
     {/* Missed a file while reviewing? (5 Nov 2026) Upload opens its picker; current files and review results are kept. */}
     <button className="btn btn-secondary" disabled={closed} title={closed ? 'Uploads are closed.' : 'Add files you missed - current files and review results stay'}
       onClick={() => { setUi({ armPicker: 'files' }); goScreen('1.1') }}><Icon name="tb-plus" />Add files</button>
-    <GateButton icon="tb-clipboard-check" {...tips('1.4', 'Approve')} reason={parsed ? undefined : 'Parsing must finish first'} onClick={() => goScreen('2.5')}>Approve</GateButton></Foot>
+    <GateButton icon="circle-check" {...tips('1.4', 'Approve')} reason={parsed ? undefined : 'Parsing must finish first'} onClick={() => goScreen('2.5')}>Approve</GateButton></Foot>
 }
 
 // ---- Quarantine -------------------------------------------------------------------------------------------

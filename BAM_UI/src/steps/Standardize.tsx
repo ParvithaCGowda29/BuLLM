@@ -213,7 +213,7 @@ export function StandardizeFooter({ snap }: { snap: Snapshot }) {
       recheck(sel.u)
     }
     return <Foot title={`${sel.u.name}: ${STATE_TEXT[a.state]}`} line={a.state === 'manual' ? 'Accept the original as it is, or replace it in Upload' : a.state === 'ready' ? 'Back to Standardize to continue' : a.reason}>
-      {a.state === 'manual' ? <GateButton icon="check" {...tips('1.8', 'Approve')} onClick={accept}>Approve</GateButton>
+      {a.state === 'manual' ? <GateButton icon="circle-check" {...tips('1.8', 'Approve')} onClick={accept}>Approve</GateButton>
         : a.state === 'fix' ? <GateButton icon="sparkle" {...tips('1.8', 'Start')} tip="Runs the local AI fix on this file." reason="Local AI fix is not available yet" onClick={() => {}}>Start</GateButton>
         : null}
     </Foot>

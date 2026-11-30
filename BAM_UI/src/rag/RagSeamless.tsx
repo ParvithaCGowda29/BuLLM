@@ -84,7 +84,7 @@ export function QualityFooter({ snap }: { snap: Snapshot }) {
     const first = c.find(x => x.status === 'flagged')!
     const why = `Approve is blocked - ${failed} failed answer${failed === 1 ? '' : 's'} must pass before moving on`
     return <Foot title={why} line={<>{line} · <button className="link xs" onClick={() => openFailure(first.id)}>Review issue</button></>}>
-      <GateButton icon="tb-target" {...tips('2.3', 'Approve')} reason={why} onClick={() => {}}>Approve</GateButton></Foot>
+      <GateButton icon="circle-check" {...tips('2.3', 'Approve')} reason={why} onClick={() => {}}>Approve</GateButton></Foot>
   }
   const tested = run.phase === 'done' && !c.some(x => x.status === 'pending')
   if (tested && sufficiency(c) >= GATE) {
@@ -96,7 +96,7 @@ export function QualityFooter({ snap }: { snap: Snapshot }) {
       goScreen('3.1')
     }
     return <Foot title="Answers verified" line={line}>
-      <GateButton icon="tb-target" {...tips('2.3', 'Approve')} reason={pending.length ? `Waiting for: ${pending.map(r => r.label).join(', ')}` : undefined} onClick={go}>Approve</GateButton></Foot>
+      <GateButton icon="circle-check" {...tips('2.3', 'Approve')} reason={pending.length ? `Waiting for: ${pending.map(r => r.label).join(', ')}` : undefined} onClick={go}>Approve</GateButton></Foot>
   }
   return <Foot title={run.phase === 'idle' ? 'Test context with the sample questions' : line}>
     <GateButton icon="tb-shield-check" {...tips('2.3', 'Start')} reason={graph ? undefined : 'Available when the graph is built'} onClick={() => void runSamples()}>Start</GateButton>

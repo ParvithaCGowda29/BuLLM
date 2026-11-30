@@ -125,8 +125,8 @@ export function ReleasePrep({ snap }: { snap: Snapshot }) {
         <Section title="Hand-off into the Sandbox">
           <p className="muted sm">Validation, approval, testing, certification and freezing happen in Sandbox validation. This screen only prepares and links; it cannot bypass any of them.</p>
           <div className="row wrap">
-            <GateButton variant="secondary" icon="link" reason={locked(3)} onClick={() => goScreen('4.2')}>Template</GateButton>
-            <GateButton variant="secondary" icon="link" reason={locked(3)} onClick={() => goScreen('4.2')}>Approve manifest</GateButton>
+            <GateButton variant="secondary" icon="circle-check" reason={locked(3)} onClick={() => goScreen('4.2')}>Template</GateButton>
+            <GateButton variant="secondary" icon="circle-check" reason={locked(3)} onClick={() => goScreen('4.2')}>Approve manifest</GateButton>
             <GateButton icon="bolt" reason={locked(4)} onClick={() => goScreen('4.4')}>Test and certify</GateButton>
           </div>
         </Section>

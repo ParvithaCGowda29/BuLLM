@@ -136,9 +136,9 @@ function SowEditor({ sow, editable, info }: { sow: Sow; editable: boolean; info:
         <div className="row" data-tour="sow-approve">
           {/* Reopened with a still-valid approval: Approve keeps it and closes the review (no second approval). */}
           {approved && info.editable
-            ? <GateButton action="approve" {...tips('3.1', 'Approve')} reason={decideReason} busy={busy === 'Close SOW review'}
+            ? <GateButton action="approve" icon="circle-check" {...tips('3.1', 'Approve')} reason={decideReason} busy={busy === 'Close SOW review'}
                 onClick={() => run('Close SOW review', () => api.closeReopen(1), { step: 1 }).then(() => goStep(2))}>Approve</GateButton>
-            : <GateButton action="approve" {...tips('3.1', 'Approve')} reason={approveReason} busy={busy === 'Approve'} successKey={sow.approval?.version}
+            : <GateButton action="approve" icon="circle-check" {...tips('3.1', 'Approve')} reason={approveReason} busy={busy === 'Approve'} successKey={sow.approval?.version}
                 onClick={() => run('Approve', () => api.approveSow(sow.version), { success: `SOW v${sow.version} approved. Skills extraction started in 3.2.`, step: 2 }).then(() => goStep(2))}>Approve</GateButton>}
         </div>
       </>}>

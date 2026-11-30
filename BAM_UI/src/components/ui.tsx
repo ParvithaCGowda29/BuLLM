@@ -389,7 +389,7 @@ export function GateButton({ children, reason, onClick, variant = 'primary', bus
   // A disabled gate always says why; while its own action runs, that is "Working…".
   const why = reason ?? (busy && !action ? 'Working…' : undefined)
   const id = useId()
-  const btn = action ? <BamActionButton action={action} busy={busy} blocked={!!reason} successKey={successKey} onClick={onClick} aria-describedby={why ? id : undefined}>{children}</BamActionButton> : <button className={`btn btn-${variant}`} aria-disabled={disabled || undefined}
+  const btn = action ? <BamActionButton action={action} icon={icon} busy={busy} blocked={!!reason} successKey={successKey} onClick={onClick} aria-describedby={why ? id : undefined}>{children}</BamActionButton> : <button className={`btn btn-${variant}`} aria-disabled={disabled || undefined}
     onClick={() => { if (!disabled) onClick() }} aria-describedby={why ? id : undefined}>
     {busy ? <Icon name="spinner" spin /> : icon && <Icon name={icon} />}
     {children}
@@ -409,8 +409,10 @@ export function GateButton({ children, reason, onClick, variant = 'primary', bus
  * the deployed hash). Success shows for ~1.8 s when that key changes, then returns to idle; it never changes saved data.
  * `blocked` is an eligibility rule (dims the button); every lock uses aria-disabled so keyboard focus is kept.
  */
-export function BamActionButton({ action, children, busy, successKey, blocked, status, onClick, className = '', ...rest }: {
+export function BamActionButton({ action, children, busy, successKey, blocked, status, onClick, className = '', icon, ...rest }: {
   action: BamAction; children: ReactNode; busy?: boolean; successKey?: unknown; blocked?: boolean; onClick: () => unknown
+  /** Idle glyph override (single approve icon, 30 Nov 2026, per user). Defaults to the action's own icon. */
+  icon?: string
   /** Fully controlled display state (the dev preview); omit to derive it from busy / successKey. */
   status?: 'idle' | 'loading' | 'success'
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'children'>) {
@@ -442,7 +444,7 @@ export function BamActionButton({ action, children, busy, successKey, blocked, s
     <button type="button" {...rest} className={`bam-btn is-${v.phase} ${blocked ? 'is-blocked' : ''} ${className}`}
       aria-disabled={v.locked || undefined} aria-busy={v.phase === 'loading' || undefined} onClick={click}>
       <span className="bam-ico" aria-hidden>
-        {v.phase === 'loading' ? <Icon name="spinner" spin /> : v.phase === 'success' ? <span className="bam-tick"><Icon name="check" size={11} /></span> : <Icon name={a.icon} />}
+        {v.phase === 'loading' ? <Icon name="spinner" spin /> : v.phase === 'success' ? <span className="bam-tick"><Icon name="check" size={11} /></span> : <Icon name={icon ?? a.icon} />}
       </span>
       {/* All labels share one grid cell, so the pill keeps the widest width across idle / loading / success. */}
       <span className="bam-labels">

@@ -143,7 +143,7 @@ export function SandboxFooter({ snap, info }: StepProps) {
     <GateButton icon="refresh" {...tips('4.8', 'Retry')} reason={ro} onClick={start}>Retry</GateButton></FootIn>
   // Approve accepts the sandbox for this hash and opens Check. It stays after approval (same handler; approving the
   // same hash again is a no-op) so the approved footer still leads on to Check (4-word rule: no "Continue" button).
-  const approveBtn = <GateButton icon="tb-box" {...tips('4.8', 'Approve')} reason={ro} onClick={() => { approve({ sandbox: v.m!.hash }); goScreen('4.4') }}>Approve</GateButton>
+  const approveBtn = <GateButton icon="circle-check" {...tips('4.8', 'Approve')} reason={ro} onClick={() => { approve({ sandbox: v.m!.hash }); goScreen('4.4') }}>Approve</GateButton>
   if (sb?.status === 'succeeded') return a.sandbox === v.m?.hash
     ? <FootIn title="Approved" line="The sandbox is ready; the checks run on Check">{approveBtn}</FootIn>
     : <FootIn title="Sandbox ready" line={`Isolated environment for ${v.m?.version} · ${v.m ? shortHash(v.m.hash) : ''}`}>{approveBtn}</FootIn>
@@ -166,7 +166,7 @@ export function CheckFooter({ snap, info }: StepProps) {
     <GateButton icon="refresh" {...tips('4.4', 'Retry')} reason={ro} onClick={() => void run('Run sandbox', () => api.runTests(), { step: 4 })}>Retry</GateButton></FootIn>
   if (a.check === t!.runId) return <FootIn title="Approved" line={`${passed} of ${t!.assertions.length} checks passed · Certify is next`}>{null}</FootIn>
   return <FootIn title="Checks finished" line={`${passed} of ${t!.assertions.length} checks passed`}>
-    <GateButton icon="tb-list-check" {...tips('4.4', 'Approve')} reason={ro ?? (pf?.status === 'succeeded' ? undefined : 'Available once all checks pass.')}
+    <GateButton icon="circle-check" {...tips('4.4', 'Approve')} reason={ro ?? (pf?.status === 'succeeded' ? undefined : 'Available once all checks pass.')}
       onClick={() => { approve({ check: t!.runId }); goScreen('4.5') }}>Approve</GateButton></FootIn>
 }
 export function CertifyFooter({ snap, info }: StepProps) {
@@ -179,7 +179,7 @@ export function CertifyFooter({ snap, info }: StepProps) {
     : a.check !== v.t.runId ? 'Approve the check results in Check first' : undefined)
   const t = tips('4.5', 'Approve')
   return <FootIn title="Approval applies to this artifact version" line={v.m ? `${v.m.version} · ${shortHash(v.m.hash)}` : undefined}>
-    <GateButton action="review" {...t} tipReason={ro ?? t.tipReason} reason={reason} busy={busy === 'Certify'}
+    <GateButton action="review" icon="circle-check" {...t} tipReason={ro ?? t.tipReason} reason={reason} busy={busy === 'Certify'}
       onClick={() => void run('Certify', () => api.markTestsReviewed().then(() => true), { step: 4 }).then(ok => { if (ok) goScreen('4.6') })}>Approve</GateButton></FootIn>
 }
 /** Commit: Approve is the final go-live. It asks first ("Go live?"), then saves the certified version to BAM_db (the
@@ -207,7 +207,7 @@ export function CommitFooter({ snap, info }: StepProps) {
   const confirm = () => { setAsk(false); if (v.isCommitted) deploy(); else commit() }
   const dialog = <Dialog open={ask} title="Go live?" onClose={() => setAsk(false)} footer={<>
       <button className="btn btn-secondary" onClick={() => setAsk(false)}>Cancel</button>
-      <button className="btn btn-primary" onClick={confirm} autoFocus>Approve</button></>}>
+      <button className="btn btn-primary" onClick={confirm} autoFocus><Icon name="circle-check" />Approve</button></>}>
     <p>This saves the certified skills and makes them available on Staging.</p>
   </Dialog>
   if (v.isDeployed) return <FootIn title={`Live on Staging · ${m?.version}`} line="Staging is not production">{null}</FootIn>
@@ -218,7 +218,7 @@ export function CommitFooter({ snap, info }: StepProps) {
     line={v.isCommitted ? `Committed ${fmtTime(p.committed!.at)}` : 'Destination: BAM_db, then Staging'}>
     {failed && !working
       ? <GateButton icon="refresh" {...tips('4.6', 'Retry')} reason={ro} onClick={failed === 'deploy' || v.isCommitted ? deploy : commit}>Retry</GateButton>
-      : <GateButton action="commit" {...t} tipReason={ro ?? t.tipReason} reason={reason} busy={working} successKey={p.committed?.at} onClick={() => setAsk(true)}>Approve</GateButton>}
+      : <GateButton action="commit" icon="circle-check" {...t} tipReason={ro ?? t.tipReason} reason={reason} busy={working} successKey={p.committed?.at} onClick={() => setAsk(true)}>Approve</GateButton>}
     {dialog}</FootIn>
 }
 
