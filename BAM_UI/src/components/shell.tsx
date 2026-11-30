@@ -176,8 +176,8 @@ export function NavRail({ snap }: { snap?: Snapshot }) {
         <PaneGrip pane="nav" />
       </header>
       <div className="nv-body">
-        {/* Upload swaps the search card for + Add files in the same slot; the card stays laid out (invisible) so the slot
-            keeps one height and the stages below never move between stages. */}
+        {/* Upload swaps the search card for + Add files in the same slot; on Upload the card is display:none so
+            Add files sits right above the stages (30 Nov 2026, per user). */}
         <div className="nv-top" data-upload={onUpload && snap ? '' : undefined}>
         {onUpload && snap && <UploadFilesBlock snap={snap} />}
         <div className="nv-card">
