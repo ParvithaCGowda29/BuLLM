@@ -21,7 +21,7 @@ import { prerequisite } from '../lib/prereq'
 import { activeScreen } from '../lib/route'
 import { setUi, uppy, useUi } from '../lib/store'
 import { useRag } from '../rag/ragPipeline.ts'
-import { STATUS_LABEL, TASKS, countedOf, doneCount, screenLabel, stageOf, taskStatus } from '../tracker/trackerConfig.ts'
+import { STATUS_LABEL, TASKS, TRACKER_ITEMS, countedOf, doneCount, screenLabel, stageOf, taskStatus, type TrackerStatus } from '../tracker/trackerConfig.ts'
 import { useStatuses } from '../tracker/useTrackerStore'
 import { intakeChecks, useSufficiency } from '../steps/IngestionFlow'
 import { relations, ragPipeline } from '../rag/ragPipeline.ts'
@@ -255,6 +255,24 @@ export function AssistantPane({ snap, screenId, locked }: { snap: Snapshot; scre
 }
 
 /** Empty: the greeting with the composer and starter chips centred. Otherwise the thread, then the composer. */
+/** Live stage line (30 Nov 2026, per user): after the upload the goal draft stays constant and the chat shows one
+ *  line about the ongoing stage with 2-3 tags (mode, live status, and the file count while Ingestion runs). It
+ *  updates in place as the workflow moves; nothing is posted to the thread. */
+const STAGE_PHRASE: Record<TrackerStatus, string> = { not_started: 'waiting', in_progress: 'in progress', needs_review: 'waiting for your review', done: 'done', blocked: 'blocked' }
+function StageLine({ screenId, files }: { screenId?: string; files: number }) {
+  const statuses = useStatuses()
+  if (!screenId || files === 0) return null
+  const item = TRACKER_ITEMS.find(i => i.id === screenId)
+  if (!item || item.hidden || item.internal) return null
+  const st = statuses[screenId] ?? 'not_started'
+  const tags = [item.mode === 'hitl' ? 'Human gate' : 'Automated', STATUS_LABEL[st]]
+  if (stageOf(screenId)?.id === '1') tags.push(`${files} file${files === 1 ? '' : 's'}`)
+  return <div className="as-stageline" role="status">
+    <p className="as-stagetext">Now: <strong>{item.label}</strong> is {STAGE_PHRASE[st]}.</p>
+    <div className="as-stagetags">{tags.map(t => <span key={t} className="as-stagetag">{t}</span>)}</div>
+  </div>
+}
+
 function ThreadBody({ snap, screenId, note, capture, files, chipDraft }: { snap: Snapshot; screenId?: string; note: string; capture: boolean; files: number; chipDraft: Draft | null }) {
   const empty = useAuiState(s => s.thread.messages.length === 0) && screenId !== '2.3'
   // Chips (goal-flow fine-tuning v2, 29 Oct 2026): only from the draft, only once files are uploaded, at most two.
@@ -290,11 +308,11 @@ function ThreadBody({ snap, screenId, note, capture, files, chipDraft }: { snap:
         {/* Upload, nothing said yet: the goal capture (29 Oct 2026) in place of the greeting. */}
         {empty && screenId === '1.1' ? <>
           {/* The goal box is this screen's chat (5 Nov 2026): no second composer or suggestions under the capture. */}
-          <div className="as-viewport">{hasDraft && !atEntry ? <GoalExpansion /> : <GoalCapture />}</div>
+          <div className="as-viewport">{hasDraft && !atEntry ? <><GoalExpansion /><StageLine screenId={screenId} files={files} /></> : <GoalCapture />}</div>
           {hasDraft && !atEntry && composer}
         </> : empty && hasDraft && !atEntry ? <>
           {/* Continuity (5 Nov 2026): the expanded goal stays at the top of the chat on every screen. */}
-          <div className="as-viewport"><GoalExpansion /></div>
+          <div className="as-viewport"><GoalExpansion /><StageLine screenId={screenId} files={files} /></div>
           {composer}
         </> : empty ? <div className="as-empty">
           <IdleOrb />
@@ -306,7 +324,7 @@ function ThreadBody({ snap, screenId, note, capture, files, chipDraft }: { snap:
           {/* One persistent list: stage updates are messages in it (never a replaced note). Only live progress
               (a Verify run in flight, uploads in flight) sits after the messages until it finishes. */}
           <ThreadPrimitive.Viewport className={`as-viewport${leaving ? ' as-fade-in' : ''}`}>
-            {hasDraft && !atEntry && <GoalExpansion />}
+            {hasDraft && !atEntry && <><GoalExpansion /><StageLine screenId={screenId} files={files} /></>}
             <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage, EditComposer }} />
             {screenId === '2.3' && <QualityProgress />}
             {/* Scrolled up to read history: a cue back to the newest message (assistant-ui disables it at the bottom). */}
