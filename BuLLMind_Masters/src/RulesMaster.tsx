@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {RbacTab,GuardrailsTab,CostingTab} from './RulesExtra';
 import {loadRows,saveRows,type RecordRow} from './provider';
 import {nextRuleId,skillRefs} from './orgRuleData';
 import {newId} from './id';
@@ -42,7 +43,7 @@ export function RulesMaster({revision,importNotice,onDismissImport,onChanged,onS
  const[rows,setRows]=useState<RecordRow[]>(()=>loadRows('Rules'));
  const[tpls,setTpls]=useState(()=>loadTpl());
  const[history,setHistory]=useState(()=>loadHistory());
- const[tab,setTab]=useState<'rules'|'review'|'hygiene'>('rules');
+ const[tab,setTab]=useState<'rules'|'rbac'|'guardrails'|'costing'|'review'|'hygiene'>('rules');
  const[chip,setChip]=useState<RuleStatus|'All'|null>(null); // null until first enrichment decides the default
  const[query,setQuery]=useState('');
  const[showRetired,setShowRetired]=useState(true);
@@ -214,10 +215,16 @@ export function RulesMaster({revision,importNotice,onDismissImport,onChanged,onS
 
   <div className="rm-tabs"><div className="rm-seg">
    <button type="button" className={tab==='rules'?'on':''} onClick={()=>setTab('rules')}>Rules <i>{counts.All}</i></button>
+   <button type="button" className={tab==='rbac'?'on':''} onClick={()=>setTab('rbac')}>RBAC</button>
+   <button type="button" className={tab==='guardrails'?'on':''} onClick={()=>setTab('guardrails')}>Guardrails</button>
+   <button type="button" className={tab==='costing'?'on':''} onClick={()=>setTab('costing')}>Costing <span className="rx-prem">PREMIUM</span></button>
    <button type="button" className={tab==='review'?'on':''} onClick={()=>setTab('review')}>Review {counts.Draft>0?<span className="rm-cnt2">{counts.Draft}</span>:<i>0</i>}</button>
    <button type="button" className={tab==='hygiene'?'on':''} onClick={()=>setTab('hygiene')}>Hygiene <i>{hygieneIssues}</i></button>
-  </div><div className="rm-right">{tab==='rules'?'Saved in this browser only · No backend connected':tab==='review'?(counts.Draft?`${counts.Draft} draft${counts.Draft===1?'':'s'} waiting · nothing is active until you approve it`:'No drafts waiting'):'Updated just now · counts only, no rules are changed automatically'}</div></div>
+  </div><div className="rm-right">{tab==='rules'?'Saved in this browser only · No backend connected':tab==='rbac'||tab==='guardrails'||tab==='costing'?'':tab==='review'?(counts.Draft?`${counts.Draft} draft${counts.Draft===1?'':'s'} waiting · nothing is active until you approve it`:'No drafts waiting'):'Updated just now · counts only, no rules are changed automatically'}</div></div>
 
+  {tab==='rbac'&&<RbacTab/>}
+  {tab==='guardrails'&&<GuardrailsTab/>}
+  {tab==='costing'&&<CostingTab/>}
   {tab==='rules'&&<>
    <div className="rm-wrow">
     <div className="rm-seg">{(['Draft','Active','Retired','All'] as const).map(s=><button type="button" key={s} className={activeChip===s?'on':''} onClick={()=>setChip(s)}>{s} <i>{counts[s]}</i></button>)}</div>
