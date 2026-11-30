@@ -1,6 +1,9 @@
-// The ISATVON SOW format (see the approved SOW sample): flat "Requirement N" blocks, each tagged with all
-// seven ISATVON fields. The SOW has NO agent/skill grouping; that is applied after approval by a separate
-// step (`clusterRequirement`). Status and approval lines are system metadata, not document text.
+// The ISATVON SOW format (30 Nov 2026, per user): ONE ISATVON structure with all requirements enclosed -
+// seven sections ("I - Instructions" ... "N - Next"), each listing every requirement in the order it occurs.
+// The SOW has NO agent/skill grouping; that is applied after approval by a separate step
+// (`clusterRequirement`). Status and approval lines are system metadata, not document text.
+// `parseRequirements` also reads the legacy layout ("Requirement N" h2 blocks, each repeating all seven
+// ISATVON bullets) so older edited documents still extract.
 import { ISATVON, type IsatvonField } from './types.ts'
 
 export type RequirementFields = Record<IsatvonField, string>
@@ -172,17 +175,18 @@ const text = (html: string) => unesc(html.replace(/<[^>]+>/g, '')).replace(/\s+/
 export const reqPassage = (n: number) => `req-${n}`
 
 export function renderSowHtml(reqs: RequirementFields[], notes: string[] = []) {
-  const field = (k: IsatvonField, v: string) => {
+  const item = (k: IsatvonField, n: number, v: string) => {
     const body = CODE_FIELDS.includes(k) ? `<code>${esc(v)}</code>` : esc(k === 'notifications' ? `PARSED · ${v}` : v)
-    return `<li><p><strong>${SOW_LABELS[k]}:</strong> ${body}</p></li>`
+    return `<li><p data-passage="${reqPassage(n)}"><strong>Requirement ${n}:</strong> ${body}</p></li>`
   }
   return [
     '<h1>Statement of Work — RFQ automation</h1>',
-    '<blockquote><p><strong>Note on this document:</strong> this SOW contains individually ISATVON-tagged requirements only, in the order they occur. ' +
-      'It has no skill or subskill grouping; that is applied after approval by a separate step.</p></blockquote>',
-    ...reqs.flatMap((r, i) => [
-      `<h2 data-passage="${reqPassage(i + 1)}">Requirement ${i + 1}</h2>`,
-      `<ul>${ISATVON.map(c => field(c.key, r[c.key])).join('')}</ul>`,
+    '<blockquote><p><strong>Note on this document:</strong> this SOW encloses all requirements within one ISATVON structure: ' +
+      'each of the seven sections below lists every requirement in the order it occurs. ' +
+      'Skill and subskill grouping is applied after approval by a separate step.</p></blockquote>',
+    ...ISATVON.flatMap(c => [
+      `<h2>${SOW_LABELS[c.key]}</h2>`,
+      `<ul>${reqs.map((r, i) => item(c.key, i + 1, r[c.key])).join('')}</ul>`,
     ]),
     '<h2>Approval</h2>',
     '<p>This Statement of Work is reviewed and approved by the client stakeholder following FDE review and editing in the SOW editor. ' +
@@ -194,23 +198,68 @@ export function renderSowHtml(reqs: RequirementFields[], notes: string[] = []) {
 export interface ParsedRequirement { n: number; passageId: string; fields: RequirementFields }
 
 /** Read the ISATVON blocks back out of (possibly human-edited) SOW HTML. Missing fields come back empty. */
-export function parseRequirements(html: string): ParsedRequirement[] {
-  const heads = [...html.matchAll(/<h2[^>]*>\s*Requirement\s+(\d+)\s*<\/h2>/gi)]
-  return heads.map(h => {
-    // A requirement runs until the next <h2> (the next requirement, Approval, or Revision notes).
+/** The current layout's ISATVON sections, parsed into per-requirement field maps. */
+function parseSections(html: string): ParsedRequirement[] {
+  const read0 = (key: IsatvonField, raw: string) => {
+    let v = text(raw).replace(/^:\s*/, '')
+    if (key === 'automation') v = v.match(/[A-Z][A-Z0-9_]{2,}/)?.[0] ?? v
+    if (key === 'notifications') v = v.replace(/^PARSED\s*[·—–-]\s*/, '')
+    return v
+  }
+  const sections = [...html.matchAll(/<h2[^>]*>\s*([ISATVON])\s*[—–-]/gi)]
+  const byN = new Map<number, RequirementFields>()
+  for (const h of sections) {
+    const key = ISATVON.find(c => c.letter === h[1]!.toUpperCase())?.key
+    if (!key) continue
     const start = h.index! + h[0].length
     const rel = html.slice(start).search(/<h2[\s>]/i)
     const chunk = html.slice(start, rel < 0 ? html.length : start + rel)
+    for (const m of chunk.matchAll(/<strong>\s*Requirement\s+(\d+)\s*:?\s*<\/strong>([\s\S]*?)<\/p>/gi)) {
+      const n = Number(m[1])
+      const fields = byN.get(n) ?? (Object.fromEntries(ISATVON.map(c => [c.key, ''])) as RequirementFields)
+      fields[key] = read0(key, m[2]!)
+      byN.set(n, fields)
+    }
+  }
+  return [...byN.entries()].sort((a, b) => a[0] - b[0]).map(([n, fields]) => ({ n, passageId: reqPassage(n), fields }))
+}
+
+export function parseRequirements(html: string): ParsedRequirement[] {
+  // Current layout present when the document carries ISATVON section headings.
+  const sections = [...html.matchAll(/<h2[^>]*>\s*([ISATVON])\s*[—–-]/gi)]
+  const read = (key: IsatvonField, raw: string) => {
+    let v = text(raw).replace(/^:\s*/, '')
+    if (key === 'automation') v = v.match(/[A-Z][A-Z0-9_]{2,}/)?.[0] ?? v
+    if (key === 'notifications') v = v.replace(/^PARSED\s*[·—–-]\s*/, '')
+    return v
+  }
+  const chunkAfter = (html2: string, start: number) => {
+    const rel = html2.slice(start).search(/<h2[\s>]/i)
+    return html2.slice(start, rel < 0 ? html2.length : start + rel)
+  }
+
+  // Legacy layout: "Requirement N" h2 blocks, each repeating all seven ISATVON bullets. Parsed on its own,
+  // and merged into the current layout's result so a human-added block in an older style still extracts.
+  const heads = [...html.matchAll(/<h2[^>]*>\s*Requirement\s+(\d+)\s*<\/h2>/gi)]
+  const legacy = heads.map(h => {
+    // A requirement runs until the next <h2> (the next requirement, Approval, or Revision notes).
+    const chunk = chunkAfter(html, h.index! + h[0].length)
     const fields = Object.fromEntries(ISATVON.map(c => [c.key, ''])) as RequirementFields
     for (const m of chunk.matchAll(/<strong>\s*([ISATVON])\s*[—–-][^<:]*:?\s*<\/strong>([\s\S]*?)<\/p>/g)) {
       const key = ISATVON.find(c => c.letter === m[1])!.key
-      let v = text(m[2]).replace(/^:\s*/, '')
-      if (key === 'automation') v = v.match(/[A-Z][A-Z0-9_]{2,}/)?.[0] ?? v
-      if (key === 'notifications') v = v.replace(/^PARSED\s*[·—–-]\s*/, '')
-      fields[key] = v
+      fields[key] = read(key, m[2]!)
     }
-    return { n: Number(h[1]), passageId: reqPassage(Number(h[1])), fields }
+    return { n: Number(h[1]), fields }
   })
+  if (!sections.length) return legacy.map(({ n, fields }) => ({ n, passageId: reqPassage(n), fields }))
+  const byN2 = new Map<number, RequirementFields>()
+  for (const r of parseSections(html)) byN2.set(r.n, r.fields)
+  for (const l of legacy) {
+    const cur = byN2.get(l.n) ?? (Object.fromEntries(ISATVON.map(c => [c.key, ''])) as RequirementFields)
+    for (const c of ISATVON) if (!cur[c.key] && l.fields[c.key]) cur[c.key] = l.fields[c.key]
+    byN2.set(l.n, cur)
+  }
+  return [...byN2.entries()].sort((a, b) => a[0] - b[0]).map(([n, fields]) => ({ n, passageId: reqPassage(n), fields }))
 }
 
 export interface DynamicSowContext {
