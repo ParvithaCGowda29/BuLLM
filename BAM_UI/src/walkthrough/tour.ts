@@ -10,8 +10,9 @@ import { AFTER_GOAL_TOUR, GLOBAL_TOUR, MASTERS_TOUR, OUTPUTS_TOUR, screenTour } 
 // replays from the "?" button in the top bar. Seen flags live in localStorage; closing a tour counts as seen.
 
 const SEEN_KEY = 'bam.walkthrough.seen'
-// v2 of the seen keys: the expanded control-level tours auto-fire once more for people who saw the short ones.
-const SEEN_PREFIX = 'bam.walkthrough.seen2.'
+// v3 of the seen keys: the walkthrough content was replaced per user (30 Nov 2026), so the new tours
+// auto-fire once more for people who saw the v2 ones. (v2: the expanded control-level tours.)
+const SEEN_PREFIX = 'bam.walkthrough.seen3.'
 
 /** An anchor counts only when it is actually on screen: Upload hides the side panes until the goal is sent,
     locked screens draw no action bar, and panes can be collapsed - hidden steps are skipped, not errors. */
@@ -101,6 +102,8 @@ export function useScreenWalkthrough(ready: boolean, screenId: string | undefine
       if (screenId === '1.1' && !visible('[data-tour="goal"]')) return
       t = window.setTimeout(() => {
         if (current) return // a tour is running; TOUR_CLOSED re-checks when it ends
+        // Grid: the tour also explains inline editing, so it waits for the extracted rows to be on screen.
+        if (screenId === '3.2' && !visible('[data-tour="grid-table"]')) { t = window.setTimeout(tryStart, 1500); return }
         if (isMasters) drive(MASTERS_TOUR, key)
         else if (screenId) {
           const item = SUBTASKS.find(s => s.id === screenId)

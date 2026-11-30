@@ -313,7 +313,7 @@ export function UploadResults({ snap }: { snap: Snapshot }) {
           <h3 id="up-attn-h" className="up-sec">Needs attention</h3>
           {/* Bulk Discard (17 Nov 2026, per user): discards every listed file, same as each card's Discard.
               Refused rows are dropped by list index, so they go highest-index-first to keep indices valid. */}
-          {failed.length > 1 && <button className="btn btn-ghost sm up-attn-clear" disabled={!!acting}
+          {failed.length > 1 && <button data-tour="up-discard-all" className="btn btn-ghost sm up-attn-clear" disabled={!!acting}
             onClick={() => void run('Discard all', async () => {
               const ordered = [...failed].sort((a, b) => (b.id.startsWith('refused-') ? Number(b.id.slice(8)) : -1) - (a.id.startsWith('refused-') ? Number(a.id.slice(8)) : -1))
               for (const r of ordered) await discard(snap, r)

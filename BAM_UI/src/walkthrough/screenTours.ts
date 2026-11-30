@@ -132,65 +132,40 @@ export const GLOBAL_TOUR: DriveStep[] = [
 // Upload's third pane (Outputs) is hidden until the first files land; this runs when it opens, and walks
 // every control in it one by one.
 export const OUTPUTS_TOUR: DriveStep[] = [
+  // The upload screen once files are in (per user, 30 Nov 2026): the left-pane steps together, then discard
+  // and replace, then discard all, then the action button - and the walkthrough ends there for this screen.
   {
-    element: '[data-tour="workspace"]',
+    element: '[data-tour="nav"]',
     popover: {
-      title: 'Outputs',
-      description: 'This pane opened because your first files are in. It tracks every file and what the pipeline produces from it. Nothing is lost: the original file is always kept.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="up-table"]',
-    popover: {
-      title: 'The file list',
-      description: 'Every uploaded file with its detected Type and a Confidence bar for that detection. A "Needs review" flag means a person should look before parse. Right-click a row (or select it and press the Menu key) to delete a file.',
-      side: 'left',
+      title: 'Your workflow, step by step',
+      description: 'The left pane maps the whole run. Ingestion: Upload, Standardize, Parse, Review. Context: Sync, Index, Placeholder, Verify. Workbench: Scope, Grid, Template, Translate. Validation: Sandbox, Check, Certify, Commit. Each step lights up as the run reaches it; a person chip means it waits for a human, the bull chip means it runs on its own.',
+      side: 'right',
       align: 'start',
     },
   },
   {
     element: '[data-tour="up-attn"]',
     popover: {
-      title: 'Needs attention',
-      description: 'Files that could not be used land here with the reason and the fix: Retry when the upload was interrupted, Replace when the file itself is the problem, or Discard to remove it. "Discard all" clears the whole list at once.',
+      title: 'Discard and replace',
+      description: 'A file that cannot be used lands in Needs attention with the reason and the fix: Replace swaps it for a good copy, Discard removes it from the run.',
       side: 'left',
       align: 'start',
     },
   },
   {
-    element: '[data-tour="up-lanes"]',
+    element: '[data-tour="up-discard-all"]',
     popover: {
-      title: 'Source lanes',
-      description: 'Your files counted by kind - Documents, Sheets, Images and Other - so you can see at a glance what the run is working with.',
+      title: 'Discard all',
+      description: 'Clears every file in the Needs attention list at once.',
       side: 'left',
       align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="up-quota"]',
-    popover: {
-      title: 'Space used',
-      description: 'How much of the engagement upload quota this run is using. If you approach the limit, discard files you do not need.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="up-menu"]',
-    popover: {
-      title: 'More actions',
-      description: 'The "..." menu holds Reset: it removes every uploaded file and clears the goal and its draft, so you can start this intake over. The conversation itself is kept.',
-      side: 'bottom',
-      align: 'end',
     },
   },
   {
     element: '[data-tour="action"]',
     popover: {
       title: 'Start ingestion',
-      description: 'When the files you need are uploaded, this starts the ingestion run: standardize, parse, then your review.',
+      description: 'When the files you need are uploaded, this starts the ingestion run: standardize, parse, then your review. That is the walkthrough for this screen.',
       side: 'top',
       align: 'center',
     },
@@ -209,42 +184,14 @@ export const MASTERS_TOUR: DriveStep[] = [
   },
 ]
 
-// Custom tours, control by control. Everything else falls through to screenTour() below, so every screen
-// in the pipeline has a walkthrough.
+// Custom tours. Per user (30 Nov 2026): later screens explain only the action button; a screen with sample
+// questions also explains the sample questions; a screen with inline editing also explains inline editing,
+// and that ends its tour. Everything else falls through to screenTour() below.
 const CUSTOM: Record<string, DriveStep[]> = {
-  // Upload, pane by pane. Two variants: before the goal is sent the hero (goal box, cards, send arrow) is
-  // the whole screen, so the tour covers only those; after the goal, the files pane, drop zone, conversation
-  // and composer controls are toured instead. uploadTour() picks at runtime from the live DOM.
+  // Upload's own tours are picked at runtime by uploadTour() below.
   '1.1': [],
-  // Standardize: classify, keep the original, decide per file.
+  // Standardize.
   '1.8': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'Standardize',
-        description: 'Each uploaded file is classified and checked. The original is always kept; a PDF analysis copy is linked to its source and never replaces native checks.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="std-files"]',
-      popover: {
-        title: 'The files',
-        description: 'Every file with its current state. Click one to open its details and see exactly what the checks found.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="std-decide"]',
-      popover: {
-        title: 'The decision',
-        description: 'Each file comes out one of three ways: ready for parse, fixed locally by AI, or sent to manual review. You see the split here before anything moves on.',
-        side: 'left',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="action"]',
       popover: {
@@ -255,92 +202,50 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
-  // Scope: SOW review, control by control, with its in-pane Approve gate.
-  '3.1': [
+  // Verify: the action button, then the sample questions (per user, 30 Nov 2026).
+  '2.3': [
     {
-      element: '[data-tour="workspace"]',
+      element: '[data-tour="action"]',
       popover: {
-        title: 'The Scope (SOW)',
-        description: 'The generated statement of work. Read it against your source documents and edit where needed - every edit is versioned, and any change after approval invalidates it.',
+        title: 'The next action',
+        description: 'Start tests the context with the sample questions; when they pass, Approve here opens the Scope.',
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="cq-samples"]',
+      popover: {
+        title: 'The sample questions',
+        description: 'These sample questions test the context before the SOW is generated: each one runs against the graph and shows what it found. A failed answer says why and can be retried; questions you ask the assistant appear here too.',
         side: 'left',
         align: 'start',
       },
     },
+  ],
+  // Scope: the action button, then inline editing, and the tour ends there (per user, 30 Nov 2026).
+  '3.1': [
     {
-      element: '[data-tour="sow-toolbar"]',
+      element: '[data-tour="sow-approve"]',
       popover: {
-        title: 'The editing toolbar',
-        description: 'Format the document directly: headings, bold and lists, undo and redo. The toolbar is only active while the SOW is editable.',
-        side: 'bottom',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="sow-changes"]',
-      popover: {
-        title: 'Track changes',
-        description: 'The Changes switch colour-codes every edit against the previous version, and the version selector next to it compares any two versions of the SOW.',
-        side: 'bottom',
+        title: 'Approve the Scope',
+        description: 'Approving locks this version, unlocks the Grid and starts subskill extraction from exactly this text. Reopening later invalidates the approval and everything built on it.',
+        side: 'top',
         align: 'end',
       },
     },
     {
       element: '[data-tour="sow-doc"]',
       popover: {
-        title: 'The document',
-        description: 'Click into the text and edit. Nothing here is final until you approve - and approving locks exactly this text.',
+        title: 'Inline editing',
+        description: 'Click into the text and edit it in place. Every edit is saved and versioned on its own; nothing is final until you approve, and approving locks exactly this text.',
         side: 'left',
         align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="sow-approve"]',
-      popover: {
-        title: 'Approve the Scope',
-        description: 'Approving locks this version, unlocks the Grid and starts skill extraction from exactly this text. Reopening later invalidates the approval and everything built on it.',
-        side: 'top',
-        align: 'end',
       },
     },
   ],
-  // Grid: the Skill > Subskill review, control by control.
+  // Grid: the action button, then inline editing, and the tour ends there (per user, 30 Nov 2026).
   '3.2': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'The skills grid',
-        description: 'Every Skill > Subskill row extracted from the approved SOW. Read each row carefully - everything after this step builds on it.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="grid-tools"]',
-      popover: {
-        title: 'Changes view',
-        description: 'Switch Changes on to colour-code every cell against what the model extracted: green for Added, struck through for Removed, highlighted for Modified. The chip beside it counts your edits.',
-        side: 'bottom',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="grid-cols"]',
-      popover: {
-        title: 'The seven ISATVON fields',
-        description: 'Each skill is described by seven columns: Instructions, Source data, Automation, Tech stack, Variables, Outcome and Next. The grid is wide - click any of these chips to jump straight to that column, or open a row to see all seven fields together.',
-        side: 'bottom',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="grid-table"]',
-      popover: {
-        title: 'Reading and editing rows',
-        description: 'Double-click a cell or just start typing to edit in place; Tab or Enter saves, Esc cancels, Ctrl+Z undoes. Press Enter on a skill name to open its full editor, Shift+Enter to see the SOW passage it came from. Edited and errored cells are marked.',
-        side: 'top',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="grid-approve"]',
       popover: {
@@ -350,18 +255,18 @@ const CUSTOM: Record<string, DriveStep[]> = {
         align: 'end',
       },
     },
-  ],
-  // Template: the manifest and its checks.
-  '4.2': [
     {
-      element: '[data-tour="workspace"]',
+      element: '[data-tour="grid-table"]',
       popover: {
-        title: 'Template',
-        description: 'The manifest.json that ties the approved Scope and Grid together, with the schema it must satisfy. The check activities (A-D) run on the reviewed grid and are listed here with their status.',
-        side: 'left',
+        title: 'Inline editing',
+        description: 'Double-click a cell or just start typing to edit in place; Tab or Enter saves, Esc cancels, Ctrl+Z undoes. Press Enter on a skill name to open its full editor, Shift+Enter to see the SOW passage it came from.',
+        side: 'top',
         align: 'start',
       },
     },
+  ],
+  // Template.
+  '4.2': [
     {
       element: '[data-tour="action"]',
       popover: {
@@ -372,17 +277,8 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
-  // Translate: the generated code.
+  // Translate.
   '4.3': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'Translate',
-        description: 'The translated skill code, file by file, with its translation check. Pick a file in the tree to read it; findings link straight to the line they concern.',
-        side: 'left',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="action"]',
       popover: {
@@ -393,26 +289,8 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
-  // Validation screens share one checklist layout; each pins its own action.
+  // Sandbox.
   '4.8': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'Sandbox',
-        description: 'Creates an isolated validation environment and deploys the generated skills into it. Nothing here touches BAM_db - the sandbox is a safe place to prove the artifact.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="val-list"]',
-      popover: {
-        title: 'The checklist',
-        description: 'Each item the sandbox needs, with its status pill. Anything not ready says exactly what is missing.',
-        side: 'left',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="action"]',
       popover: {
@@ -423,25 +301,8 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
+  // Check.
   '4.4': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'Check',
-        description: 'The validation results and evidence for the artifact that ran in the Sandbox: every check, its attempts and its findings.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="val-list"]',
-      popover: {
-        title: 'The results',
-        description: 'Each check with its status. Open the earlier runs to compare attempts; a failure always carries its reason.',
-        side: 'left',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="action"]',
       popover: {
@@ -452,25 +313,8 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
+  // Certify.
   '4.5': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'Certify',
-        description: 'Record the formal approval of the checked artifact: which version, which SOW it traces back to, and who certified it.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="val-list"]',
-      popover: {
-        title: 'Before you certify',
-        description: 'The prerequisites, each with its status. Certification only opens when every one of them is met.',
-        side: 'left',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="action"]',
       popover: {
@@ -481,25 +325,8 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
+  // Commit.
   '4.6': [
-    {
-      element: '[data-tour="workspace"]',
-      popover: {
-        title: 'Commit',
-        description: 'Save the certified artifact to BAM_db, then deploy it to Staging. This is the point where the pipeline\'s output becomes a stored, deployable asset.',
-        side: 'left',
-        align: 'start',
-      },
-    },
-    {
-      element: '[data-tour="val-list"]',
-      popover: {
-        title: 'The handover list',
-        description: 'What will be committed and where it goes, item by item. Staging complete never means production.',
-        side: 'left',
-        align: 'start',
-      },
-    },
     {
       element: '[data-tour="action"]',
       popover: {
@@ -596,10 +423,6 @@ export function screenTour(id: string, label: string, description: string): Driv
   if (id === '1.1') return uploadTour()
   if (CUSTOM[id]) return CUSTOM[id]
   return [
-    {
-      element: '[data-tour="workspace"]',
-      popover: { title: label, description, side: 'left', align: 'start' },
-    },
     {
       element: '[data-tour="action"]',
       popover: {

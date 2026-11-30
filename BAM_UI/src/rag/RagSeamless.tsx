@@ -264,7 +264,7 @@ export function ContextQualityView() {
       ]} />
       <NeedsAttention c={c} />
       <h3 className="cq-h">Context test results <span className="muted">Sample and asked</span></h3>
-      <ul className="cq-list">
+      <ul className="cq-list" data-tour="cq-samples">
         {c.map(q => {
           const p = PILL[q.status], row = q as Row
           // A failed row scrolls to (and flashes) its card in Needs attention; passed rows keep their behaviour.
