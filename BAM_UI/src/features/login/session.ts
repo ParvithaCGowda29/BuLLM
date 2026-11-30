@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { navigate } from '../../lib/route'
 
 // Signed-in session: only the user's email, in sessionStorage (localStorage when "Keep me signed in" is ticked).
-// Never a password or token. Production builds have no auth backend yet, so no session is ever read (fails closed).
+// Never a password or token. Read in dev and production alike so the hosted demo keeps its sign-in.
 // Pipeline's own session only (22 Oct 2026, per user): it is not shared with the Masters frontend (:5173) and nothing
 // here reads or writes Masters' session state. Swap this module for the real auth provider.
 const KEY = 'bullm_pipeline_session'
@@ -14,7 +14,6 @@ const fromMasters = () => location.pathname === '/login' && new URLSearchParams(
 const subs = new Set<() => void>()
 
 function read(): string | null {
-  if (!import.meta.env.DEV) return null
   try { return sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) } catch { return null }
 }
 let email = read()
