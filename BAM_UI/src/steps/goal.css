@@ -100,9 +100,12 @@
 /* "+ Add files" in the goal flow: muted while locked (Expand the goal first); a primary cue with a soft pulse once the
    draft is approved, until the first file arrives. */
 .up-add:disabled { opacity: .5; cursor: not-allowed; }
-.up-add.up-add-cue { animation: up-add-pulse 1.8s ease-out infinite; }
-@keyframes up-add-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
-@media (prefers-reduced-motion: reduce) { .up-add.up-add-cue { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); } }
+.up-add.up-add-cue, .up-add.up-add-cue:hover:not(:disabled) { border-color: transparent; color: #fff;
+  background: linear-gradient(115deg, var(--accent-txt) 0%, color-mix(in srgb, var(--accent-txt) 62%, #ffffff) 22%, var(--accent-txt) 45%, color-mix(in srgb, var(--accent-txt) 68%, #000000) 62%, color-mix(in srgb, var(--accent-txt) 62%, #ffffff) 82%, var(--accent-txt) 100%);
+  background-size: 300% 100%; animation: up-add-sheen 2.6s linear infinite; }
+/* Chromatic sheen until the first file lands: the same effect as RFQ_automation's Add files (per user, 30 Nov 2026). */
+@keyframes up-add-sheen { 0% { background-position: 0% 0; } 100% { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) { .up-add.up-add-cue { animation: none; } }
 
 /* Goal dropdowns (29 Oct 2026): the three blanks are dropdowns with a chevron; the menu anchors under its field,
    left-aligned, over the content below. "Others" is last, divided and muted, and turns the field into a text input. */
