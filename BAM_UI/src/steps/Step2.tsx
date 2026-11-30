@@ -9,7 +9,7 @@ import { setUi, useUi } from '../lib/store'
 import { addCounts, countSegs, diffWords, editCount, type Seg } from '../lib/sowDiff'
 import { goScreen, goStep } from '../lib/route'
 import { ReadonlySow } from '../components/sow'
-import { Banner, Confirm, Dialog, Empty, ErrorState, GateButton, Icon, Pane, StatusPill, Time, Tip, fmtTime } from '../components/ui'
+import { Banner, Confirm, Dialog, Empty, ErrorState, GateButton, Icon, Pane, StatusPill, Time, fmtTime } from '../components/ui'
 import { tips } from '../lib/actionTips'
 
 ModuleRegistry.registerModules([AllCommunityModule])
@@ -431,7 +431,7 @@ export function Center({ snap, info }: StepProps) {
       {/* Native modal dialog: focus moves in and is kept there, Esc closes, focus returns to Approve. */}
       <Dialog open={confirm} title="Generate contract and run checks?" onClose={() => setConfirm(false)} footer={<>
           <button className="btn btn-secondary" onClick={() => setConfirm(false)}>Cancel</button>
-          <Tip text={tips('3.2', 'Start').tip}><button className="btn btn-primary" onClick={startChecks} autoFocus>Start</button></Tip></>}>
+          <button className="btn btn-primary" onClick={startChecks} autoFocus>Start</button></>}>
         <p>Starts the contract, dependency and translation checks for {rows.length} skill{rows.length === 1 ? '' : 's'} across {agents} agent{agents === 1 ? '' : 's'}. A retry and fallback runs only if a check fails. Nothing is written to BAM_db yet.</p>
       </Dialog>
     </Pane>

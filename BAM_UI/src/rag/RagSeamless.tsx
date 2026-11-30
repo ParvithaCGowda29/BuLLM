@@ -9,7 +9,7 @@ import type { Snapshot } from '../api/types'
 import { simulatedContextJudge } from '../api/sowEval'
 import { browsedHere, goScreen } from '../lib/route'
 import { setUi, useUi } from '../lib/store'
-import { Confirm, Copy, Dialog, GateButton, Icon, Kpis, Time, Tip } from '../components/ui'
+import { Confirm, Copy, Dialog, GateButton, Icon, Kpis, Time } from '../components/ui'
 import { tips } from '../lib/actionTips'
 import type { PreflightCheck } from './CogneePreflightCockpit'
 import { GATE, isAsked, openFailure, removeAsked, retryQuestion, runSamples, sufficiency, syncBasis, useChecks, useOpenFailure, useRunState, type Row } from './contextQuestions'
@@ -75,9 +75,8 @@ export function QualityFooter({ snap }: { snap: Snapshot }) {
   const line = `${passed} of ${c.length} passed${failed ? ` · ${failed} need${failed === 1 ? 's' : ''} attention` : ''}`
   if (run.running) {
     const n = run.order.findIndex(id => c.find(x => x.id === id)?.status === 'running') + 1
-    const t = tips('2.3', 'Start')
     return <Foot title={`Testing question ${Math.max(n, 1)} of ${run.order.length}`}>
-      <Tip text={t.tip} note={t.tipBusy}><button className="btn btn-primary" aria-disabled><Icon name="spinner" spin />Testing…</button></Tip></Foot>
+      <button className="btn btn-primary" aria-disabled><Icon name="spinner" spin />Testing…</button></Foot>
   }
   // Any failed answer blocks Approve until it passes (each one is retried from its Needs attention card).
   if (failed) {

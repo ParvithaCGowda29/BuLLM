@@ -65,6 +65,9 @@ export const ACTION_TIPS: Record<string, Partial<Record<ActionWord, Copy>>> = {
 
 /** Props for GateButton / Tip: the tooltip text, the disabled-reason override and the running text. */
 export function tips(screen: string, word: ActionWord) {
+  // No hover tooltips on Approve and Start buttons (30 Nov 2026, per user). A disabled button still says why
+  // inline next to it; Edit and Retry keep their tooltips.
+  if (word === 'Start' || word === 'Approve') return { tip: undefined, tipReason: undefined, tipBusy: undefined }
   const c = ACTION_TIPS[screen]?.[word]
   const tip = c?.tip ?? (word === 'Retry' ? `I'll run ${screenLabel(screen)} again. I'll keep your earlier inputs.` : DEFAULTS[word])
   return { tip, tipReason: c?.disabled, tipBusy: c?.running ?? `I'm running ${screenLabel(screen)}…` }

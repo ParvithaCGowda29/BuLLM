@@ -9,7 +9,7 @@ import { goScreen } from '../lib/route'
 import { JOBS } from '../rag/mockData.ts'
 import { useAction } from '../lib/data'
 import { api } from '../api/adapter'
-import { Copy, Empty, GateButton, Icon, Kpis, StatusPill, Time, Tip, fmtBytes } from '../components/ui'
+import { Copy, Empty, GateButton, Icon, Kpis, StatusPill, Time, fmtBytes } from '../components/ui'
 import { tips } from '../lib/actionTips'
 import { FileRows, ScreenTitle, SecurityDetails, fdeView, useAdvanceWhen } from './IngestionFlow'
 import { Foot, needsReview, useReviewFiles, useStandardize } from './Standardize'
@@ -195,11 +195,10 @@ export function UploadFooter({ snap }: { snap: Snapshot }) {
   // Locked until the goal is approved (approval gate): the footer says how to unlock Add files.
   const locked = !useGoal(canAddFiles)
   const status = locked && !rows.length ? 'Send your goal to unlock Add files.' : !rows.length ? 'Add files to continue' : progress ? `${progress.done} of ${progress.total} uploaded` : busy ? 'Checking the uploaded files' : !ready ? 'No file is ready yet' : 'Ready to start'
-  const t = tips('1.1', 'Start')
+  // No hover tooltip on the Start button (30 Nov 2026, per user); the status line above already says why it waits.
   return <div className="ws-foot-in" role="status" aria-live="polite">
     <div className="ws-foot-text">{progress ? <UploadProgress {...progress} /> : <span className="muted sm">{status}</span>}</div>
-    <Tip text={t.tip} note={status !== 'Ready to start' ? status : undefined}>
-      <button className="btn btn-primary" aria-disabled={status !== 'Ready to start' || undefined} onClick={() => { if (status === 'Ready to start') goScreen('1.8') }}>Start ingestion</button></Tip>
+    <button className="btn btn-primary" aria-disabled={status !== 'Ready to start' || undefined} onClick={() => { if (status === 'Ready to start') goScreen('1.8') }}>Start ingestion</button>
   </div>
 }
 /** Parse is automated: status only; it opens Review when the extraction is done. A failure shows Retry. */
