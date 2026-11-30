@@ -73,7 +73,7 @@ function Center({ snap, part }: StepProps & { part: Part }) {
         </ul>
         {staleRun && <Banner tone="warn" icon="refresh"><strong>Earlier run is for another artifact.</strong> It tested {staleRun.manifestVersion} ({shortHash(staleRun.manifestHash)}); run the sandbox for {m?.version}.</Banner>}
         {t && <StageList stages={[t.sandbox]} />}
-        <Section title="Run boundary"><p className="muted sm">Creates an isolated environment and deploys the generated skills into it. The checks on them follow on Check. Nothing is committed to BAM_db.</p></Section>
+        <Section title="Run boundary"><p className="muted sm">Creates an isolated environment and deploys the generated subskills into it. The checks on them follow on Check. Nothing is committed to BAM_db.</p></Section>
       </>}
       {part === 'check' && <>
         <Kpis label="Check summary" items={[
@@ -138,7 +138,7 @@ export function SandboxFooter({ snap, info }: StepProps) {
   const ro = info.editable ? undefined : 'This screen is read-only'
   const sb = v.t?.sandbox
   const start = () => void run('Run sandbox', () => api.runTests(), { step: 4 })
-  if (sb && running(sb) || busy === 'Run sandbox') return <FootIn title="Setting up the sandbox..." line="Deploying the generated skills into an isolated environment">{null}</FootIn>
+  if (sb && running(sb) || busy === 'Run sandbox') return <FootIn title="Setting up the sandbox..." line="Deploying the generated subskills into an isolated environment">{null}</FootIn>
   if (sb?.status === 'failed') return <FootIn title="The sandbox could not be set up" line={sb.error ?? 'No reason reported'}>
     <GateButton icon="refresh" {...tips('4.8', 'Retry')} reason={ro} onClick={start}>Retry</GateButton></FootIn>
   // Approve accepts the sandbox for this hash and opens Check. It stays after approval (same handler; approving the
@@ -148,7 +148,7 @@ export function SandboxFooter({ snap, info }: StepProps) {
     ? <FootIn title="Approved" line="The sandbox is ready; the checks run on Check">{approveBtn}</FootIn>
     : <FootIn title="Sandbox ready" line={`Isolated environment for ${v.m?.version} · ${v.m ? shortHash(v.m.hash) : ''}`}>{approveBtn}</FootIn>
   return <FootIn title="Ready" line="Uses the current Translate output and its test inputs">
-    <GateButton icon="tb-box" {...tips('4.8', 'Start')} reason={ro ?? (!v.m ? 'No translated artifact yet' : snap.workflow?.approval?.hash !== v.m.hash ? 'Approve the generated skills in Translate first' : undefined)} onClick={start}>Start</GateButton></FootIn>
+    <GateButton icon="tb-box" {...tips('4.8', 'Start')} reason={ro ?? (!v.m ? 'No translated artifact yet' : snap.workflow?.approval?.hash !== v.m.hash ? 'Approve the generated subskills in Translate first' : undefined)} onClick={start}>Start</GateButton></FootIn>
 }
 /** Check: the checks of the approved sandbox's run. Approve (aria-disabled until every check passes) opens Certify;
  *  Retry runs the sandbox and the checks again (one backend run). No Start of its own: see the note at the top. */
@@ -208,7 +208,7 @@ export function CommitFooter({ snap, info }: StepProps) {
   const dialog = <Dialog open={ask} title="Go live?" onClose={() => setAsk(false)} footer={<>
       <button className="btn btn-secondary" onClick={() => setAsk(false)}>Cancel</button>
       <button className="btn btn-primary" onClick={confirm} autoFocus><Icon name="circle-check" />Approve</button></>}>
-    <p>This saves the certified skills and makes them available on Staging.</p>
+    <p>This saves the certified subskills and makes them available on Staging.</p>
   </Dialog>
   if (v.isDeployed) return <FootIn title={`Live on Staging · ${m?.version}`} line="Staging is not production">{null}</FootIn>
   const t = tips('4.6', 'Approve')
@@ -311,7 +311,7 @@ function StagingSummary({ snap }: { snap: Snapshot }) {
     {!live && <Banner tone="warn" icon="refresh">Staging runs {p.deployed.version}, an older manifest than the current {m?.version}. Deploy the current version from Commit.</Banner>}
     <Kpis label="Staging summary" items={[
       { value: p.deployed.version, label: 'Live on Staging', tone: live ? 'ok' : 'warn' },
-      { value: p.deployedSkills.reduce((n, g) => n + g.skills.length, 0), label: 'Skills deployed' },
+      { value: p.deployedSkills.reduce((n, g) => n + g.skills.length, 0), label: 'Subskills deployed' },
       { value: <Time iso={p.deployed.at} />, label: 'Deployed' },
       { value: 'Staging', label: 'Environment (not production)' },
     ]} />

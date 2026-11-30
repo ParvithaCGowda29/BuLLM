@@ -44,11 +44,11 @@ test('SOW format round-trips: rendered requirements parse back exactly', () => {
 
 test('parsing picks up human edits and new requirements', () => {
   const html = renderSowHtml(RFQ_REQUIREMENTS.slice(0, 1))
-    .replace('store each attachment', 'store and virus-scan each attachment')
+    .replace('scan and validate it', 'scan, virus-check and validate it')
     .replace('<h2>Approval</h2>', '<h2>Requirement 2</h2><ul><li><p><strong>I — Instructions:</strong> Log every failure visibly to the user.</p></li></ul><h2>Approval</h2>')
   const parsed = parseRequirements(html)
   assert.equal(parsed.length, 2)
-  assert.match(parsed[0].fields.instructions, /virus-scan/)
+  assert.match(parsed[0].fields.instructions, /virus-check/)
   assert.equal(parsed[1].fields.instructions, 'Log every failure visibly to the user.')
   assert.equal(parsed[1].fields.sourceData, '', 'missing fields come back empty (and fail validation)')
 })

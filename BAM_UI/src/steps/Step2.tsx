@@ -41,9 +41,9 @@ function GroupCell({ data, context }: CustomCellRendererProps<Row, unknown, Ctx>
   return (
     <button className="group-row" aria-expanded={open} onClick={() => context.toggleGroup(g.agent)}>
       <span className={`chev ${open ? 'open' : ''}`}><Icon name="chevron" size={12} /></span>
-      <span className="group-kicker">Agent</span>
+      <span className="group-kicker">Skill</span>
       <strong>{g.agent}</strong>
-      <span className="muted sm">{g.count} skill{g.count === 1 ? '' : 's'}</span>
+      <span className="muted sm">{g.count} subskill{g.count === 1 ? '' : 's'}</span>
       {g.errors > 0 && <StatusPill status="fail" text={`${g.errors} with errors`} />}
     </button>
   )
@@ -239,7 +239,7 @@ export function SkillGrid({ rows, setRows, editable, showChanges, onLockedEdit }
   useEffect(() => { gridApi.current?.refreshCells({ force: true }) }, [expanded, data, showChanges])
 
   const columns: ColDef<Row>[] = useMemo(() => [
-    { colId: 'skill', headerName: 'Agent › Skill', pinned: 'left', width: 230, cellRenderer: SkillCell, autoHeight: true },
+    { colId: 'skill', headerName: 'Skill › Subskill', pinned: 'left', width: 230, cellRenderer: SkillCell, autoHeight: true },
     ...ISATVON.map((c): ColDef<Row> => ({
       colId: c.key, headerName: `${c.letter} · ${c.label}`, headerTooltip: `${c.letter} = ${c.label}`, minWidth: c.key === 'instructions' ? 280 : c.key === 'automation' ? 240 : 200, flex: c.key === 'instructions' ? 2 : 1,
       editable: p => editable && p.data?.kind === 'skill',
@@ -370,7 +370,7 @@ export function Center({ snap, info }: StepProps) {
     : withErrors ? `Fix validation errors in ${withErrors} row${withErrors === 1 ? '' : 's'} first` : snap.gridReviewedAt ? `Reviewed ${fmtTime(snap.gridReviewedAt)}` : undefined
   // Start marks the grid reviewed (when it is not yet) and then asks to generate the contract, so the review record stays.
   const generateReason = !info.editable ? 'The grid is read-only' : reviewReason?.startsWith('Reviewed') ? undefined : reviewReason
-  const editReason = info.editable ? (rows.length ? undefined : 'No skills to edit yet') : snap.activeStep > 2 ? undefined : 'The grid is read-only'
+  const editReason = info.editable ? (rows.length ? undefined : 'No subskills to edit yet') : snap.activeStep > 2 ? undefined : 'The grid is read-only'
   // Approve only asks; the popup's Start marks the grid approved (reviewed) and begins the checks on Template.
   const startGenerate = () => setConfirm(true)
   const startChecks = () => {
@@ -381,9 +381,9 @@ export function Center({ snap, info }: StepProps) {
 
   let body
   if (failed) body = <ErrorState title={`${failed.label} failed`}>{failed.error}</ErrorState>
-  else if (error) body = <ErrorState title="Could not load skills" action={<button className="btn btn-primary" onClick={() => refetch()}><Icon name="refresh" />Retry</button>}>{error.message}</ErrorState>
-  else if (extracting || (!rows.length && (isLoading || loadedRev !== snap.skillsRevision))) body = <><Banner tone="info" icon="spinner">Extracting agents and their skills from the approved SOW. Rows appear when the spreadsheet update finishes.</Banner><GridSkeleton /></>
-  else if (!rows.length) body = <Empty icon="file" title="No skills extracted">Skills come from the extraction run that starts when the SOW is approved in 3.1.</Empty>
+  else if (error) body = <ErrorState title="Could not load subskills" action={<button className="btn btn-primary" onClick={() => refetch()}><Icon name="refresh" />Retry</button>}>{error.message}</ErrorState>
+  else if (extracting || (!rows.length && (isLoading || loadedRev !== snap.skillsRevision))) body = <><Banner tone="info" icon="spinner">Extracting skills and their subskills from the approved SOW. Rows appear when the spreadsheet update finishes.</Banner><GridSkeleton /></>
+  else if (!rows.length) body = <Empty icon="file" title="No subskills extracted">Subskills come from the extraction run that starts when the SOW is approved in 3.1.</Empty>
   else body = <>
     <div className="editor-bar grid-bar" data-tour="grid-tools">
       <label className="switch" title="Colour-code edits against the extracted values">
@@ -406,13 +406,13 @@ export function Center({ snap, info }: StepProps) {
   return (
     <Pane id="center-title" title="Grid" className="center grid-pane"
       actions={rows.length > 0 && <div className="stats" aria-label="Grid summary">
-        <span><strong>{agents}</strong> agents</span><span><strong>{rows.length}</strong> skills</span>
+        <span><strong>{agents}</strong> skills</span><span><strong>{rows.length}</strong> subskills</span>
         <span className={withErrors ? 'tone-err' : ''}><Icon name={withErrors ? 'alert' : 'check'} size={12} /><strong>{withErrors}</strong> with errors</span>
         <span><Icon name="edit" size={12} /><strong>{editedCells}</strong> edited cells</span>
       </div>}
       footer={<>
         <div className="foot-info">
-          <span className="muted sm kbd-hint">Double-click a cell or start typing to edit in place · Tab/Enter saves · Esc cancels · Enter on Skill expands · Shift+Enter shows SOW passage · Ctrl+Z undoes</span>
+          <span className="muted sm kbd-hint">Double-click a cell or start typing to edit in place · Tab/Enter saves · Esc cancels · Enter on a subskill expands · Shift+Enter shows SOW passage · Ctrl+Z undoes</span>
         </div>
         <div className="row" data-tour="grid-approve">
           <GateButton action="generate" icon="circle-check" {...tips('3.2', 'Approve')} reason={generateReason} busy={busy === 'Generate contract' || busy === 'Mark reviewed'} successKey={snap.workflow?.runId} onClick={startGenerate}>Approve</GateButton>

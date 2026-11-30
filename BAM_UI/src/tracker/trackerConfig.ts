@@ -70,7 +70,7 @@ export const TRACKER_ITEMS: readonly TrackerItem[] = [
 
   stage('3', 'Workbench', 'tb-briefcase', 'Approve the scope, review the skills grid, then the manifest and the translated code.'),
   screen('3.1', '3', 'Scope', 'tb-target', '/workbench/sow', 'SOW review and FDE approval.', { step: 1, mode: 'hitl' }),
-  screen('3.2', '3', 'Grid', 'tb-table', '/workbench/skills', 'Agent > Skill review with all seven ISATVON fields.', { step: 2, mode: 'hitl' }),
+  screen('3.2', '3', 'Grid', 'tb-table', '/workbench/skills', 'Skill > Subskill review with all seven ISATVON fields.', { step: 2, mode: 'hitl' }),
   screen('4.2', '3', 'Template', 'tb-template', '/workbench/manifest', 'manifest.json, linked to the approved Scope and Grid.', { step: 3, mode: 'hitl' }),
   screen('4.3', '3', 'Translate', 'tb-code', '/workbench/code', 'Translation: the translated skill code and its translation check.', { step: 3, mode: 'hitl' }),
   screen('3.3', '3', 'Skill review', 'eye', '/workbench/review', 'One skill at a time: its contract, generated code diff and review findings (read-only).', { hidden: true, navAs: '3.2' }),

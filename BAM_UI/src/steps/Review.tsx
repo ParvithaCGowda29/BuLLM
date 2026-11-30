@@ -32,7 +32,7 @@ export function SkillReview({ snap }: { snap: Snapshot }) {
   return (
     <main className="panes">
       <Pane id="left-title" kicker="Context and navigation" title="Skills">
-        {isLoading && !rows ? <Skeleton rows={6} /> : !rows?.length ? <Empty title="No skills yet">Skills are extracted in the Skills grid after the SOW is approved.</Empty> : agents.map(a => (
+        {isLoading && !rows ? <Skeleton rows={6} /> : !rows?.length ? <Empty title="No subskills yet">Subskills are extracted in the Skills grid after the SOW is approved.</Empty> : agents.map(a => (
           <Section key={a} title={a}>
             <ul className="nav-list">{rows.filter(r => r.agent === a).map(r => (
               <li key={r.id}><button className="nav-item" aria-current={skill?.id === r.id || undefined} onClick={() => setUi({ reviewSkill: r.id })}>

@@ -31,11 +31,11 @@ export const ACTION_TIPS: Record<string, Partial<Record<ActionWord, Copy>>> = {
   },
   '3.1': {
     Edit: { tip: "I'll let you change the statement of work before you approve it." },
-    Approve: { tip: "I'll approve the statement of work. I'll build the skills from it in the next steps.', running: 'I'm approving the statement of work…" },
+    Approve: { tip: "I'll approve the statement of work. I'll build the subskills from it in the next steps.', running: 'I'm approving the statement of work…" },
   },
-  // ponytail: "macro-skills, sub-skills" from the prompt reads Agent > Skill here (terminology rule in CLAUDE.md).
+  // ponytail: "macro-skills, sub-skills" from the prompt reads Skill > Subskill here (30 Nov 2026, per user).
   '3.2': {
-    Edit: { tip: "I'll let you change agents, skills and their columns in the grid." },
+    Edit: { tip: "I'll let you change skills, subskills and their columns in the grid." },
     Approve: { tip: "I'll approve the grid. I'll ask you to confirm before the checks run.', running: 'I'm starting the checks…" },
     // The confirm popup's Start.
     Start: { tip: "I'll run the contract, dependency and translation checks. I won't save anything yet." },
@@ -48,19 +48,19 @@ export const ACTION_TIPS: Record<string, Partial<Record<ActionWord, Copy>>> = {
   },
   '4.3': {
     Edit: { tip: "I'll let you change the generated code before approving." },
-    Approve: { tip: "I'll accept the generated skills and open Validation.', running: 'I'm approving the generated skills…" },
+    Approve: { tip: "I'll accept the generated subskills and open Validation.', running: 'I'm approving the generated subskills…" },
   },
   '4.8': {
-    Start: { tip: "I'll set up an isolated test environment for the generated skills. Nothing touches production.', running: 'I'm setting up the sandbox…" },
+    Start: { tip: "I'll set up an isolated test environment for the generated subskills. Nothing touches production.', running: 'I'm setting up the sandbox…" },
     Approve: { tip: "I'll accept the sandbox and open Check." },
   },
   '4.4': {
-    Start: { tip: "I'll run the checks on the skills in the sandbox.', running: 'I'm running the checks…" },
+    Start: { tip: "I'll run the checks on the subskills in the sandbox.', running: 'I'm running the checks…" },
     Approve: { tip: "I'll accept the check results and open Certify.', disabled: 'Available once all checks pass." },
   },
   '4.5': { Approve: { tip: "I'll sign off on the results and open Commit.', disabled: 'Available once all checks pass.', running: 'I'm signing off…" } },
   // ponytail: "Skill Palette" from the prompt reads Staging (no Skill Palette exists; CLAUDE.md "No hot-reload / Skill Palette").
-  '4.6': { Approve: { tip: "I'll save the certified skills and make them available on Staging. I'll ask you to confirm first.', disabled: 'Available once the skills are certified.', running: 'I'm saving the certified skills and going live…" } },
+  '4.6': { Approve: { tip: "I'll save the certified subskills and make them available on Staging. I'll ask you to confirm first.', disabled: 'Available once the subskills are certified.', running: 'I'm saving the certified subskills and going live…" } },
 }
 
 /** Props for GateButton / Tip: the tooltip text, the disabled-reason override and the running text. */
