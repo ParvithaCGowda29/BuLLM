@@ -6,7 +6,7 @@ import { setUi, uppy, useUi } from '../lib/store'
 import { goScreen, navigate, usePath } from '../lib/route'
 import { GLOBAL_ROUTES, STATUS_LABEL, SUBTASKS, TASKS, globalByPath, screenByPath, screenLabel, stageOf, subtasksOf, taskStatus, type TrackerStatus } from '../tracker/trackerConfig.ts'
 import { useStatuses } from '../tracker/useTrackerStore'
-import { signOut, switchToMasters, useSession } from '../features/login/session'
+import { shiftToAdmin, signOut, switchToMasters, useSession } from '../features/login/session'
 import { AutoChip, HitlChip, Icon, Tip, fmtFull, fmtTime } from './ui'
 import { AppSettingsModal } from './AppSettingsModal'
 import { startMastersTour, startScreenTour, startWalkthrough } from '../walkthrough/tour'
@@ -76,7 +76,7 @@ export function TopBar({ syncedAt, offline }: { snap?: Snapshot; syncedAt: numbe
   )
 }
 
-// Profile: who is signed in, Switch to Masters, and Sign out. Click or keyboard opens it; Escape or an outside click closes it.
+// Profile: who is signed in, Shift to Masters, Shift to Admin, and Sign out. Click or keyboard opens it; Escape or an outside click closes it.
 function ProfileMenu() {
   const email = useSession()
   const [open, setOpen] = useState(false)
@@ -96,7 +96,8 @@ function ProfileMenu() {
       </button>
       <div id="profile-menu" className="profile-menu" hidden={!open}>
         <p className="profile-who"><span className="muted xs">Signed in as</span><strong>{email ?? '—'}</strong></p>
-        <button className="profile-item" onClick={() => { setOpen(false); switchToMasters() }}><Icon name="db" size={14} />Switch to Masters</button>
+        <button className="profile-item" onClick={() => { setOpen(false); switchToMasters() }}><Icon name="db" size={14} />Shift to Masters</button>
+        <button className="profile-item" onClick={() => { setOpen(false); shiftToAdmin() }}><Icon name="shield" size={14} />Shift to Admin</button>
         <button className="profile-item" onClick={() => { setOpen(false); signOut() }}><Icon name="logout" size={14} />Sign out</button>
       </div>
     </div>

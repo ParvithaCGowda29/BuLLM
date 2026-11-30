@@ -8,6 +8,8 @@ import { navigate } from '../../lib/route'
 const KEY = 'bullm_pipeline_session'
 /** Masters (:5173). Switching signs out here first; Masters asks for its own sign-in. */
 export const MASTERS_URL = 'http://localhost:5173'
+
+export const ADMIN_URL = 'http://localhost:5180'
 const fromMasters = () => location.pathname === '/login' && new URLSearchParams(location.search).get('from') === 'masters'
 const subs = new Set<() => void>()
 
@@ -41,10 +43,15 @@ export function signOut() {
   subs.forEach(f => f())
 }
 
-/** Profile menu Switch to Masters: the same cleanup as Sign out, then Masters with the switch hand-off flag. */
+/** Profile menu Shift to Masters: the same cleanup as Sign out, then Masters with the switch hand-off flag. */
 export function switchToMasters() {
   clear()
   location.assign(`${MASTERS_URL}/?from=pipeline`)
+}
+
+/** Profile menu Shift to Admin: plain navigation - Admin has no sign-in, so this session stays. */
+export function shiftToAdmin() {
+  location.assign(ADMIN_URL)
 }
 
 /** Login banner: true once when the page was opened by a Masters switch; the flag is stripped so a refresh drops it. */
