@@ -7,9 +7,9 @@ import { navigate } from '../../lib/route'
 // here reads or writes Masters' session state. Swap this module for the real auth provider.
 const KEY = 'bullm_pipeline_session'
 /** Masters (:5173). Switching signs out here first; Masters asks for its own sign-in. */
-export const MASTERS_URL = 'http://localhost:5173'
+export const MASTERS_URL = '/masters'
 
-export const ADMIN_URL = 'http://localhost:5180'
+export const ADMIN_URL = '/admin'
 const fromMasters = () => location.pathname === '/login' && new URLSearchParams(location.search).get('from') === 'masters'
 const subs = new Set<() => void>()
 

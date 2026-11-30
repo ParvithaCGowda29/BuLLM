@@ -3,8 +3,8 @@
 // Swap for the real provider; callers stay the same.
 const KEY='bullm_admin_session';
 export const LOGIN_PATH='/login';
-export const PIPELINE_URL='http://localhost:5174';
-export const MASTERS_URL='http://localhost:5173';
+export const PIPELINE_URL='/bam';
+export const MASTERS_URL='/masters';
 export type Session={name:string};
 export function getSession():Session|null{try{const name=sessionStorage.getItem(KEY)??localStorage.getItem(KEY);return name?{name}:null}catch{return null}}
 export function startSession(email:string,keep:boolean){try{(keep?localStorage:sessionStorage).setItem(KEY,email)}catch{/* storage blocked */}}

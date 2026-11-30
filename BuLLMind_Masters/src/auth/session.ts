@@ -2,8 +2,8 @@
 // Not shared with the Pipeline UI (:5174); nothing here reads or writes its session. Read in dev and production alike so the hosted demo keeps its sign-in. Swap for the real provider; callers stay the same.
 const KEY='bullm_masters_session';
 export const LOGIN_PATH='/login';
-export const PIPELINE_URL='http://localhost:5174';
-export const ADMIN_URL='http://localhost:5180';
+export const PIPELINE_URL='/bam';
+export const ADMIN_URL='/admin';
 export type Session={name:string};
 export function getSession():Session|null{try{const name=sessionStorage.getItem(KEY)??localStorage.getItem(KEY);return name?{name}:null}catch{return null}}
 export function startSession(email:string,keep:boolean){try{(keep?localStorage:sessionStorage).setItem(KEY,email)}catch{/* storage blocked */}}
