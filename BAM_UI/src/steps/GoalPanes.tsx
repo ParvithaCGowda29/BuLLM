@@ -190,8 +190,8 @@ export function GoalExpansion() {
     <div className="as-urow"><div className="as-uline"><div className="as-msg as-user"><p>{text || draft.goal.what}</p></div></div></div>
     <div className="as-arow"><span className="as-avatar" aria-hidden><img src={bull} alt="" /></span><div className="as-abody"><div className="as-msg as-bot goal-draft" key={draft.rev} data-tour="draft">
       <p className="goal-draft-title"><strong>{draft.title}</strong><span>{draft.subtitle}</span></p>
-      <dl className="goal-rows">{KEYS.map(k => <div key={k} className="goal-row" data-tour={`draft-${k.toLowerCase()}`}><dt><code>{k}</code>{SECTION[k]}</dt>
-        <dd contentEditable suppressContentEditableWarning spellCheck role="textbox" aria-label={`${SECTION[k]} (editable)`}
+      <dl className="goal-rows">{KEYS.map(k => <div key={k} className="goal-row" data-tour={`draft-${k.toLowerCase()}`}><dt><code>{k}</code>{k === 'N' ? 'Notify' : SECTION[k]}</dt>
+        <dd contentEditable suppressContentEditableWarning spellCheck role="textbox" aria-label={`${k === 'N' ? 'Notify' : SECTION[k]} (editable)`}
           onBlur={e => save(k, e.currentTarget.innerText)}>{plain(draft.sections[k])}</dd></div>)}</dl>
       <p>Add your files on the left and I'll take it from there.</p>
     </div></div></div>
