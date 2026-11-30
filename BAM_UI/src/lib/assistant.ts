@@ -4,7 +4,7 @@
 // ChatModelAdapter later without changing the pane.
 import type { Snapshot } from '../api/types'
 import type { Blocker } from './prereq.ts'
-import type { Statuses } from '../tracker/trackerConfig.ts'
+import { TRACKER_ITEMS, stageOf, type Statuses } from '../tracker/trackerConfig.ts'
 
 export interface AssistantFacts {
   screen?: { id: string; label: string; stage: string; locked?: string }
@@ -138,6 +138,13 @@ export function reply(question: string, f: AssistantFacts): string {
     const type = rels.find(r => r.from.includes(name) || name.includes(r.from))?.fromType ?? rels[0].toType
     const others = [...new Set(rels.map(r => (r.from.includes(name) || name.includes(r.from)) ? r.to : r.from))].slice(0, 2)
     return `${name} is a ${type.toLowerCase()} node with ${rels.length} relation${rels.length === 1 ? '' : 's'}, linked to ${others.join(' and ')}.`
+  }
+  // Stage chips (30 Nov 2026): "What does Upload do?" answers with the same live note the screen itself shows.
+  const does = /^what does (.+?) do\??$/i.exec(question.trim())
+  if (does) {
+    const name = does[1].trim().toLowerCase()
+    const item = TRACKER_ITEMS.find(i => !i.hidden && !i.internal && i.label.toLowerCase() === name)
+    if (item) return screenNote({ ...f, screen: { id: item.id, label: item.label, stage: stageOf(item.id)?.label ?? '' } })
   }
   if (has(q, 'approve', 'deploy it', 'commit it', 'certify it', 'hand it over', 'publish', 'release it'))
     return 'I can explain the workflow, but I cannot approve, certify, hand over or deploy anything. Those are explicit actions on their own screens, each with its own checks and confirmation.'
