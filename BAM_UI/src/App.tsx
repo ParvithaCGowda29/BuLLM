@@ -26,7 +26,7 @@ import { ragPipeline, useRag } from './rag/ragPipeline.ts'
 import { evidenceStatuses, previousRun } from './tracker/evidence.ts'
 import { useApprovals } from './lib/approvals'
 import { setTracker } from './tracker/useTrackerStore'
-import { useAutoWalkthrough, useOutputsWalkthrough, useScreenWalkthrough } from './walkthrough/tour'
+import { useAutoWalkthrough, useAfterGoalWalkthrough, useOutputsWalkthrough, useScreenWalkthrough } from './walkthrough/tour'
 import { prerequisite } from './lib/prereq'
 import { getDrafts } from './lib/drafts'
 import { LoginPage } from './features/login/LoginPage'
@@ -159,6 +159,8 @@ function Workbench() {
   // Every screen (and Masters) has its own short tour the first time it opens; Upload's Outputs pane gets one when it appears.
   useScreenWalkthrough(!!snap, screen?.id, !!global)
   useOutputsWalkthrough(!!snap, screen?.id === '1.1')
+  // The after-goal draft page gets its own one-time auto-start (ISATVON together, then Add files).
+  useAfterGoalWalkthrough(!!snap, screen?.id === '1.1')
   Step3.useRunHistory(snap)
   // Pane geometry never changes with the stage (21 Oct 2026, per user): only the person collapses or opens a pane.
   // Internal diagnostics (scan, quarantine, file detail) have no FDE role in this build: old URLs open Upload.

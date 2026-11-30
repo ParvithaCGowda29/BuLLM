@@ -303,13 +303,13 @@ const CUSTOM: Record<string, DriveStep[]> = {
       },
     },
   ],
-  // Grid: the Agent > Skill review, control by control.
+  // Grid: the Skill > Subskill review, control by control.
   '3.2': [
     {
       element: '[data-tour="workspace"]',
       popover: {
         title: 'The skills grid',
-        description: 'Every Agent > Skill row extracted from the approved SOW. Read each row carefully - everything after this step builds on it.',
+        description: 'Every Skill > Subskill row extracted from the approved SOW. Read each row carefully - everything after this step builds on it.',
         side: 'left',
         align: 'start',
       },
@@ -556,131 +556,26 @@ const UPLOAD_BEFORE: DriveStep[] = [
 // menu, the draft and each of its lettered sections, and the chat controls. No later-screen details.
 // When the Outputs third pane is open, uploadTour() continues this tour into the pane (per user, 25 Nov
 // 2026), so its controls stay replayable from the ? button after the one-time auto-start has run.
-const UPLOAD_AFTER: DriveStep[] = [
-  {
-    element: '[data-tour="add-files"]',
-    popover: {
-      title: 'Add files',
-      description: 'Adds your source documents: Choose folder takes a whole folder, Bulk upload lets you pick files, Upload zip takes an archive. Each opens a window where you can also drag and drop.',
-      side: 'right',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="nav"]',
-    popover: {
-      title: 'The workflow menu',
-      description: 'Your map of the run. Upload is this screen; Standardize, Parse and Review light up as the run reaches them.',
-      side: 'right',
-      align: 'start',
-    },
-  },
+// After the goal is sent (per user, 30 Nov 2026): exactly two steps. One step explains ALL ISATVON fields
+// together (no per-field steps), the second points at Add files to continue. Auto-starts once via
+// useAfterGoalWalkthrough; the ? button replays it through uploadTour().
+export const AFTER_GOAL_TOUR: DriveStep[] = [
   {
     element: '[data-tour="draft"]',
     popover: {
       title: "Your agent's draft",
-      description: 'BuLLM read your goal and drafted the agent: its name, a one-line scope and the lettered sections below. Every section edits in place.',
+      description: 'BuLLM read your goal and drafted the agent: its name, a one-line scope and the seven ISATVON sections. I - Instructions: what the agent must do. S - Source data: the inputs and reference data it works from. A - Automation: how the work flows from input to delivery. T - Tech Stack: the approved tools it may use. V - Variables: limits, thresholds and retry bounds. O - Outcome: what the finished result contains. N - Notify: who is told, and when. Click any section to edit it in place - it saves on its own.',
       side: 'left',
       align: 'start',
     },
   },
   {
-    element: '[data-tour="draft-i"]',
+    element: '[data-tour="add-files"]',
     popover: {
-      title: 'I - Instructions',
-      description: 'What the agent must do. Click the text, fix the wording, click away - it saves on its own.',
-      side: 'left',
+      title: 'Add files to continue',
+      description: 'Add the source documents here to continue: Choose folder takes a whole folder, Bulk upload lets you pick files, Upload zip takes an archive.',
+      side: 'right',
       align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="draft-s"]',
-    popover: {
-      title: 'S - Source data',
-      description: 'The sample inputs, business rules and reference data the agent works from. Edit in place like every section.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="draft-a"]',
-    popover: {
-      title: 'A - Automation',
-      description: 'How a piece of work flows from input to delivery. Click the text to edit.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="draft-t"]',
-    popover: {
-      title: 'T - Tech Stack',
-      description: 'The approved tools the agent may use. Click the text to edit.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="draft-v"]',
-    popover: {
-      title: 'V - Variables',
-      description: 'Limits, thresholds and retry bounds. Click the text to edit.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="draft-o"]',
-    popover: {
-      title: 'O - Outcome',
-      description: 'What the finished result contains. Click the text to edit.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="draft-n"]',
-    popover: {
-      title: 'N - Next',
-      description: 'What happens after this draft. Click the text to edit.',
-      side: 'left',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="composer"]',
-    popover: {
-      title: 'Ask BuLLM',
-      description: 'Type here to ask BuLLM about the draft, or ask it to change a section - the draft updates in place.',
-      side: 'top',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="composer-attach"]',
-    popover: {
-      title: 'Attach in chat',
-      description: 'The + attaches a file to your message, so you can ask about a specific document.',
-      side: 'top',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="composer-mic"]',
-    popover: {
-      title: 'Dictate',
-      description: 'The microphone types for you: click it, speak, and your words land in the box. Click again to stop.',
-      side: 'top',
-      align: 'start',
-    },
-  },
-  {
-    element: '[data-tour="composer-send"]',
-    popover: {
-      title: 'Send',
-      description: 'Send your message to BuLLM. While it answers, this becomes a Stop button.',
-      side: 'top',
-      align: 'end',
     },
   },
 ]
@@ -691,7 +586,7 @@ function uploadTour(): DriveStep[] {
   if (preGoal) return UPLOAD_BEFORE
   const out = document.querySelector('[data-tour="up-lanes"]')
   const outputsOpen = !!out && out.getBoundingClientRect().width > 0
-  return outputsOpen ? [...UPLOAD_AFTER, ...OUTPUTS_TOUR] : UPLOAD_AFTER
+  return outputsOpen ? [...AFTER_GOAL_TOUR, ...OUTPUTS_TOUR] : AFTER_GOAL_TOUR
 }
 
 // Generic screen tour: what the screen is (its registry description) plus its pinned action when visible.

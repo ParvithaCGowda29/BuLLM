@@ -3,7 +3,7 @@ import { driver, type DriveStep } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import './walkthrough.css'
 import { SUBTASKS } from '../tracker/trackerConfig'
-import { GLOBAL_TOUR, MASTERS_TOUR, OUTPUTS_TOUR, screenTour } from './screenTours'
+import { AFTER_GOAL_TOUR, GLOBAL_TOUR, MASTERS_TOUR, OUTPUTS_TOUR, screenTour } from './screenTours'
 
 // Walkthrough engine. The opening tour runs once per browser on the Upload screen; every screen (and the
 // Upload Outputs pane, and Masters) has its own short tour that auto-starts the first time it appears and
@@ -57,6 +57,9 @@ function drive(steps: DriveStep[], seenKey?: string) {
   })
   current = d
   d.drive()
+  // Seen when the tour starts (per user, 30 Nov 2026): a tour shows once and never repeats on a later visit
+  // or reload, even one closed halfway. The ? button replay is unaffected (it drives on demand).
+  if (seenKey) mark(seenKey)
   return true
 }
 
@@ -94,7 +97,10 @@ export function useScreenWalkthrough(ready: boolean, screenId: string | undefine
       if (!seen(SEEN_KEY)) return
       const key = isMasters ? SEEN_PREFIX + 'masters' : screenId ? SEEN_PREFIX + screenId : undefined
       if (!key || seen(key)) return
+      // Upload after the goal is sent: the after-goal tour (useAfterGoalWalkthrough) owns that auto-start.
+      if (screenId === '1.1' && !visible('[data-tour="goal"]')) return
       t = window.setTimeout(() => {
+        if (current) return // a tour is running; TOUR_CLOSED re-checks when it ends
         if (isMasters) drive(MASTERS_TOUR, key)
         else if (screenId) {
           const item = SUBTASKS.find(s => s.id === screenId)
@@ -107,6 +113,24 @@ export function useScreenWalkthrough(ready: boolean, screenId: string | undefine
     window.addEventListener(TOUR_CLOSED, tryStart)
     return () => { window.clearTimeout(t); window.removeEventListener(TOUR_CLOSED, tryStart) }
   }, [ready, screenId, isMasters])
+}
+
+/** After the goal is sent (per user, 30 Nov 2026): the draft page gets its own one-time auto-start - one step
+    for the whole ISATVON draft, then Add files. The hero tour before the goal stays its own tour. */
+export function useAfterGoalWalkthrough(ready: boolean, onUpload: boolean) {
+  useEffect(() => {
+    if (!ready || !onUpload) return
+    const key = SEEN_PREFIX + '1.1-after'
+    if (seen(key)) return
+    const iv = window.setInterval(() => {
+      if (!seen(SEEN_KEY) || seen(key)) return
+      if (current) return
+      if (!visible('[data-tour="draft"]')) return
+      window.clearInterval(iv)
+      window.setTimeout(() => { if (!current) drive(AFTER_GOAL_TOUR, key) }, 700)
+    }, 600)
+    return () => window.clearInterval(iv)
+  }, [ready, onUpload])
 }
 
 /** Upload's third pane: Outputs is hidden until the first files land, then this tour explains it once.
