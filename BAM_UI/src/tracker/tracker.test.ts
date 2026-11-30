@@ -7,13 +7,13 @@ import { LEGACY_TRACKER_KEY, TRACKER_KEY, localTrackerStorage } from './trackerS
 // Final workflow (15 Oct 2026): stage > steps in nav order, by stable ID. Labels are names, never numbers.
 const NAV: Record<string, [string, string[]]> = {
   '1': ['Ingestion', ['Upload', 'Standardize', 'Parse', 'Review']],
-  '2': ['Context', ['Sync', 'Index', 'Placeholder', 'Verify']],
+  '2': ['Context', ['Sync', 'Index', 'BuLLMInd', 'Verify']],
   '3': ['Workbench', ['Scope', 'Grid', 'Template', 'Translate']],
   '4': ['Validation', ['Sandbox', 'Check', 'Certify', 'Commit']],
 }
 const ICONS: Record<string, string> = {
   '1': 'tb-inbox', '2': 'tb-git-branch', '3': 'tb-briefcase', '4': 'tb-shield-check',
-  Upload: 'tb-upload', Standardize: 'tb-transform', Parse: 'tb-file-code', Review: 'tb-clipboard-check', Sync: 'tb-refresh', Index: 'tb-search', Placeholder: 'tb-schema', Verify: 'tb-shield-check',
+  Upload: 'tb-upload', Standardize: 'tb-transform', Parse: 'tb-file-code', Review: 'tb-clipboard-check', Sync: 'tb-refresh', Index: 'tb-search', BuLLMInd: 'tb-schema', Verify: 'tb-shield-check',
   Scope: 'tb-target', Grid: 'tb-table', Template: 'tb-template', Translate: 'tb-code', Sandbox: 'tb-box', Check: 'tb-list-check', Certify: 'tb-certificate', Commit: 'tb-database-import',
 }
 
@@ -158,7 +158,7 @@ test('persistence: storage failures surface as errors, never silently', async ()
   await assert.rejects(localTrackerStorage(broken).save(initialStatuses()), /could not be saved.*quota exceeded/)
 })
 
-test('Schema placeholder is visible in Context without becoming a progress gate', () => {
+test('BuLLMInd is visible in Context without becoming a progress gate', () => {
   assert.equal(SCREEN_ROUTES['2.2'].path, '/rag/schemas')
   assert.ok(subtasksOf('2').some(s => s.id === '2.2'))
   assert.ok(!countedOf('2').some(s => s.id === '2.2'))

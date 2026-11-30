@@ -138,7 +138,7 @@ export const OUTPUTS_TOUR: DriveStep[] = [
     element: '[data-tour="nav"]',
     popover: {
       title: 'Your workflow, step by step',
-      description: 'The left pane maps the whole run. Ingestion: Upload, Standardize, Parse, Review. Context: Sync, Index, Placeholder, Verify. Workbench: Scope, Grid, Template, Translate. Validation: Sandbox, Check, Certify, Commit. Each step lights up as the run reaches it; a person chip means it waits for a human, the bull chip means it runs on its own.',
+      description: 'The left pane maps the whole run. Ingestion: Upload, Standardize, Parse, Review. Context: Sync, Index, BuLLMInd, Verify. Workbench: Scope, Grid, Template, Translate. Validation: Sandbox, Check, Certify, Commit. Each step lights up as the run reaches it; a person chip means it waits for a human, the bull chip means it runs on its own.',
       side: 'right',
       align: 'start',
     },

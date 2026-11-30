@@ -229,13 +229,13 @@ export function NavRail({ snap }: { snap?: Snapshot }) {
                           <button className={`nv-item ${current === s.id ? 'on' : ''}`} aria-current={current === s.id ? 'page' : undefined} onClick={() => go(s.id)}
                             title={lock ? `Locked: ${lock}` : s.description} aria-describedby={lock ? `nv-lock-${s.id}` : undefined}>
                             <Icon name={s.icon} size={16} />
-                            <span className="nv-label">{s.label}</span>{s.optional && <span className="nv-opt">optional</span>}{s.mode && <span className="nv-auto-slot" aria-hidden />}
+                            <span className="nv-label">{s.label}</span>{s.comingSoon ? <span className="nv-opt soon">Coming soon</span> : s.optional && <span className="nv-opt">optional</span>}{s.mode && !s.comingSoon && <span className="nv-auto-slot" aria-hidden />}
                             {sst === 'done' ? <span className="nv-done" aria-hidden><Icon name="check" size={11} /></span>
                               : !lock && gated ? <StepMark st={sst} /> : null}
                             <span className="sr-only">{lock ? '' : `, ${STATUS_LABEL[sst]}`}</span>
                           </button>
                           {/* The chip is focusable, so it sits beside the button (never inside it), over the slot left of the check. */}
-                          {s.mode === 'automated' && <AutoChip className={sst === 'done' ? 'nv-auto has-mark' : 'nv-auto'} />}
+                          {s.mode === 'automated' && !s.comingSoon && <AutoChip className={sst === 'done' ? 'nv-auto has-mark' : 'nv-auto'} />}
                           {s.mode === 'hitl' && <HitlChip className={sst === 'done' ? 'nv-auto has-mark' : 'nv-auto'} />}
                           {lock && <span id={`nv-lock-${s.id}`} className="sr-only">Locked: {lock}</span>}
                         </li>

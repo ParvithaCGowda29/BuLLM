@@ -33,6 +33,8 @@ export interface TrackerItem {
   navAs?: string
   /** Listed, but optional work: never counted toward its stage. */
   optional?: boolean
+  /** Tagged "Coming soon" in the rail and on the screen (30 Nov 2026, per user). */
+  comingSoon?: boolean
   /** Internal diagnostics (scan, quarantine): hidden from the FDE everywhere; the route redirects to Upload. */
   internal?: boolean
   /** Execution mode: a human checkpoint (HITL, person chip) or a step that runs on its own (Automated, bull chip); both tagged in the rail and header. */
@@ -64,7 +66,7 @@ export const TRACKER_ITEMS: readonly TrackerItem[] = [
   stage('2', 'Context', 'tb-git-branch', 'Sync Admin Masters, index the context graph, review the schema and verify answers.'),
   screen('2.5', '2', 'Sync', 'tb-refresh', '/context/sync', 'Sync Admin Masters for context extraction.', { mode: 'hitl' }),
   screen('2.1', '2', 'Index', 'tb-search', '/rag/graph', 'Graph nodes · current graph explorer.', { mode: 'automated' }),
-  screen('2.2', '2', 'Placeholder', 'tb-schema', '/rag/schemas', 'Reserved screen. The editor is in Workbench > Template.', { mode: 'automated', optional: true }),
+  screen('2.2', '2', 'BuLLMInd', 'tb-schema', '/rag/schemas', 'Coming soon. Reserved screen. The editor is in Workbench > Template.', { mode: 'automated', optional: true, comingSoon: true }),
   screen('2.3', '2', 'Verify', 'tb-shield-check', '/rag/quality', 'Context testing · Questions only.', { mode: 'hitl' }),
   screen('2.4', '2', 'Context readiness', 'doccheck', '/rag/review', 'Graph, schema and retrieval readiness, the knowledge bundle and provenance.', { hidden: true, navAs: '2.3' }),
 
