@@ -1,6 +1,6 @@
 // /login: public, no app shell. Ported 1:1 from the BAM_UI login (BAM_UI/src/features/login); only the banner text differs.
 import {useEffect,useRef,useState,type FormEvent,type KeyboardEvent,type ReactNode} from 'react';
-import {EMAIL_RE,signInRequest,startSession} from './session';
+import {EMAIL_RE,signInRequest,startSession,BASE} from './session';
 import wordmarkLight from '../assets/login/bullm-wordmark-light.png';
 import wordmarkDark from '../assets/login/bullm-wordmark-dark.png';
 import panel from '../assets/login/bull-panel.png';
@@ -80,7 +80,7 @@ function SignInForm(){
       return;
     }
     setStatus('ok');
-    setTimeout(()=>{startSession(user,keep);location.replace('/')},600);
+    setTimeout(()=>{startSession(user,keep);location.replace(BASE?BASE+'/':'/')},600);
   }
 
   return <form className="login-form" noValidate onSubmit={submit}>

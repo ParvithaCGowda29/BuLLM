@@ -1,9 +1,16 @@
 // ponytail: Masters' own session only - the signed-in email in sessionStorage (localStorage with "Keep me signed in"), never a password or token.
 // Not shared with the Pipeline UI (:5174); nothing here reads or writes its session. Read in dev and production alike so the hosted demo keeps its sign-in. Swap for the real provider; callers stay the same.
 const KEY='bullm_masters_session';
-export const LOGIN_PATH='/login';
-export const PIPELINE_URL='/bam';
-export const ADMIN_URL='/admin';
+// Mounted under /masters on the hosted monorepo; at the origin root on its own dev/preview port.
+export const BASE=location.pathname==='/masters'||location.pathname.startsWith('/masters/')?'/masters':'';
+export const LOGIN_PATH=BASE+'/login';
+/** Where each app lives when every app runs on its own dev/preview port. */
+const APP_PORTS={bam:'5174',masters:'5173',admin:'5180'} as const;
+type HostedApp=keyof typeof APP_PORTS;
+/** Hosted: same-site paths (BAM at the root, Masters /masters, Admin /admin). Dev/preview: jump port to port. */
+const appUrl=(app:HostedApp):string=>(Object.values(APP_PORTS) as string[]).includes(location.port)?`${location.protocol}//${location.hostname}:${APP_PORTS[app]}`:app==='bam'?'':`/${app}/`;
+export const PIPELINE_URL=appUrl('bam');
+export const ADMIN_URL=appUrl('admin');
 export type Session={name:string};
 export function getSession():Session|null{try{const name=sessionStorage.getItem(KEY)??localStorage.getItem(KEY);return name?{name}:null}catch{return null}}
 export function startSession(email:string,keep:boolean){try{(keep?localStorage:sessionStorage).setItem(KEY,email)}catch{/* storage blocked */}}

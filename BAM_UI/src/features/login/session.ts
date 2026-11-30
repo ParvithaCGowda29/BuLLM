@@ -6,10 +6,19 @@ import { navigate } from '../../lib/route'
 // Pipeline's own session only (22 Oct 2026, per user): it is not shared with the Masters frontend (:5173) and nothing
 // here reads or writes Masters' session state. Swap this module for the real auth provider.
 const KEY = 'bullm_pipeline_session'
+/** Where each app lives when every app runs on its own dev/preview port. */
+const APP_PORTS = { bam: '5174', masters: '5173', admin: '5180' } as const
+type HostedApp = keyof typeof APP_PORTS
+/** Hosted: same-site paths (BAM at the root, Masters /masters, Admin /admin). Dev/preview on the
+    per-app ports: each app is its own origin, so shift links jump port to port. */
+const appUrl = (app: HostedApp): string =>
+  (Object.values(APP_PORTS) as string[]).includes(location.port)
+    ? `${location.protocol}//${location.hostname}:${APP_PORTS[app]}`
+    : app === 'bam' ? '/' : `/${app}/`
 /** Masters (:5173). Switching signs out here first; Masters asks for its own sign-in. */
-export const MASTERS_URL = '/masters'
+export const MASTERS_URL = appUrl('masters')
 
-export const ADMIN_URL = '/admin'
+export const ADMIN_URL = appUrl('admin')
 const fromMasters = () => location.pathname === '/login' && new URLSearchParams(location.search).get('from') === 'masters'
 const subs = new Set<() => void>()
 
@@ -45,7 +54,7 @@ export function signOut() {
 /** Profile menu Shift to Masters: the same cleanup as Sign out, then Masters with the switch hand-off flag. */
 export function switchToMasters() {
   clear()
-  location.assign(`${MASTERS_URL}/?from=pipeline`)
+  location.assign(`${MASTERS_URL}?from=pipeline`)
 }
 
 /** Profile menu Shift to Admin: plain navigation - Admin has no sign-in, so this session stays. */

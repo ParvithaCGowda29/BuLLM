@@ -2,9 +2,16 @@
 // never a password or token. Read in dev and production alike so the hosted demo keeps its sign-in.
 // Swap for the real provider; callers stay the same.
 const KEY='bullm_admin_session';
-export const LOGIN_PATH='/login';
-export const PIPELINE_URL='/bam';
-export const MASTERS_URL='/masters';
+// Mounted under /admin on the hosted monorepo; at the origin root on its own dev/preview port.
+export const BASE=location.pathname==='/admin'||location.pathname.startsWith('/admin/')?'/admin':'';
+export const LOGIN_PATH=BASE+'/login';
+/** Where each app lives when every app runs on its own dev/preview port. */
+const APP_PORTS={bam:'5174',masters:'5173',admin:'5180'} as const;
+type HostedApp=keyof typeof APP_PORTS;
+/** Hosted: same-site paths (BAM at the root, Masters /masters, Admin /admin). Dev/preview: jump port to port. */
+const appUrl=(app:HostedApp):string=>(Object.values(APP_PORTS) as string[]).includes(location.port)?`${location.protocol}//${location.hostname}:${APP_PORTS[app]}`:app==='bam'?'':`/${app}/`;
+export const PIPELINE_URL=appUrl('bam');
+export const MASTERS_URL=appUrl('masters');
 export type Session={name:string};
 export function getSession():Session|null{try{const name=sessionStorage.getItem(KEY)??localStorage.getItem(KEY);return name?{name}:null}catch{return null}}
 export function startSession(email:string,keep:boolean){try{(keep?localStorage:sessionStorage).setItem(KEY,email)}catch{/* storage blocked */}}

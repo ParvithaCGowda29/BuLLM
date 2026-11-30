@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "installCommand": "npm install --prefix BAM_UI && npm install --prefix BuLLMind_Masters && npm install --prefix Admin",
+  "buildCommand": "node host.mjs build",
+  "outputDirectory": "hosted",
+  "rewrites": [
+    { "source": "/masters/:path*", "destination": "/masters/index.html" },
+    { "source": "/admin/:path*", "destination": "/admin/index.html" },
+    { "source": "/:path*", "destination": "/index.html" }
+  ]
+}
