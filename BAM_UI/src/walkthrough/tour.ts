@@ -4,15 +4,15 @@ import 'driver.js/dist/driver.css'
 import './walkthrough.css'
 import { sessionEmail } from '../features/login/session'
 import { SUBTASKS } from '../tracker/trackerConfig'
-import { GLOBAL_TOUR, MASTERS_TOUR, screenTour } from './screenTours'
+import { AFTER_GOAL_TOUR, GLOBAL_TOUR, MASTERS_TOUR, OUTPUTS_TOUR, screenTour } from './screenTours'
 
-// Walkthrough engine. The opening tour auto-starts ONCE PER LOGIN on the Upload screen (2 Dec 2026, per
-// user: "for a particular login the walkthrough must be only once" - it kept re-firing: a chain of
-// opening + per-screen + outputs + after-goal auto-tours, and a new auto-tour on every screen opened).
-// No other tour auto-starts anymore: every screen's tour (and Masters, Outputs, the after-goal draft)
-// still replays on demand from the "?" button in the top bar. Seen flags live in localStorage, keyed on
-// the signed-in email, and a tour counts as seen the moment it starts - a reload, a screen change, or a
-// later sign-in of the same login never re-fires it.
+// Walkthrough engine. The walkthrough is ONE continuous flow (2 Dec 2026, per user): the opening tour
+// auto-starts once per login on the Upload screen; when it finishes, the tour of whatever screen opens
+// next (the after-goal draft, then every screen on its first open) starts on its own - each part only
+// after the previous one has closed, never overlapping, never behind a step, and each exactly once per
+// login. Seen flags live in localStorage, keyed on the signed-in email, and a tour counts as seen the
+// moment it starts - a reload, a screen change, or a later sign-in of the same login never re-fires it.
+// Every part also replays on demand from the "?" button in the top bar.
 
 const SEEN_KEY = 'bam.walkthrough.seen'
 // v3 of the seen keys: the walkthrough content was replaced per user (30 Nov 2026), so the new tours
@@ -94,13 +94,87 @@ export function startMastersTour() {
   drive(MASTERS_TOUR, screenKey('masters'))
 }
 
-/** First-run hook: starts the opening tour once per login, the first time the Upload screen is ready.
-    This is the ONLY auto-starting tour (2 Dec 2026, per user); screen/outputs/after-goal/Masters tours
-    are on-demand via the "?" button. */
+/** First-run hook: starts the opening tour once per login, the first time the Upload screen is ready. */
 export function useAutoWalkthrough(ready: boolean) {
   useEffect(() => {
     if (!ready || seen(openingKey())) return
     const t = window.setTimeout(() => startWalkthrough(), 700)
     return () => window.clearTimeout(t)
   }, [ready])
+}
+
+/** Gate every follow-up part of the flow: it may start only when the opening tour has run (its flag is
+    marked at start) AND no tour is on screen right now - so a next part never starts behind or before
+    the previous one is Done. Listeners re-check on TOUR_CLOSED, and a slow poll covers anchors that
+    appear later (the draft, the outputs pane). */
+const canStart = (key: string) => seen(openingKey()) && !seen(key) && !current
+
+/** Per-screen tours: auto-start the first time a screen (or Masters) opens, in sequence after whatever
+    tour ran before it. Each screen's tour fires once per login. */
+export function useScreenWalkthrough(ready: boolean, screenId: string | undefined, isMasters: boolean) {
+  useEffect(() => {
+    if (!ready) return
+    const key = isMasters ? screenKey('masters') : screenId ? screenKey(screenId) : undefined
+    if (!key || seen(key)) return
+    let t: number | undefined
+    const tryStart = () => {
+      if (!canStart(key)) {
+        if (!seen(key)) t = window.setTimeout(tryStart, 1200) // opening (or another part) still running
+        return
+      }
+      // Upload after the goal is sent: the after-goal tour (useAfterGoalWalkthrough) owns that auto-start.
+      if (screenId === '1.1' && !visible('[data-tour="goal"]')) return
+      t = window.setTimeout(() => {
+        if (!canStart(key)) return
+        // Grid: the tour also explains inline editing, so it waits for the extracted rows to be on screen.
+        if (screenId === '3.2' && !visible('[data-tour="grid-table"]')) { t = window.setTimeout(tryStart, 1500); return }
+        if (isMasters) drive(MASTERS_TOUR, key)
+        else if (screenId) {
+          const item = SUBTASKS.find(s => s.id === screenId)
+          if (item) drive(screenTour(screenId, item.label, item.description), key)
+        }
+      }, 800)
+    }
+    // The previous part may still be running: re-check when it (or any tour) closes.
+    tryStart()
+    window.addEventListener(TOUR_CLOSED, tryStart)
+    return () => { window.clearTimeout(t); window.removeEventListener(TOUR_CLOSED, tryStart) }
+  }, [ready, screenId, isMasters])
+}
+
+/** After the goal is sent: the draft page's part of the flow starts once the opening tour is Done and
+    the draft is on screen - one step for the whole ISATVON draft, then Add files. Once per login. */
+export function useAfterGoalWalkthrough(ready: boolean, onUpload: boolean) {
+  useEffect(() => {
+    if (!ready || !onUpload) return
+    const key = screenKey('1.1-after')
+    if (seen(key)) return
+    let t: number | undefined
+    const iv = window.setInterval(() => {
+      if (!canStart(key) || !visible('[data-tour="draft"]')) return
+      window.clearInterval(iv)
+      t = window.setTimeout(() => { if (canStart(key)) drive(AFTER_GOAL_TOUR, key) }, 700)
+    }, 600)
+    return () => { window.clearInterval(iv); window.clearTimeout(t) }
+  }, [ready, onUpload])
+}
+
+/** Upload's third pane: Outputs is hidden until the first files land, then its part of the flow explains
+    it once - again only after no other part is running. */
+export function useOutputsWalkthrough(ready: boolean, onUpload: boolean) {
+  useEffect(() => {
+    if (!ready || !onUpload) return
+    const key = screenKey('upload-outputs')
+    if (seen(key)) return
+    // Pane already open (files from an earlier visit) and the opening tour has run: nothing new to explain.
+    if (seen(openingKey()) && !current && visible('[data-tour="workspace"]')) { mark(key); return }
+    let t: number | undefined
+    const iv = window.setInterval(() => {
+      if (!canStart(key) || !visible('[data-tour="workspace"]')) return
+      window.clearInterval(iv)
+      // Let the pane settle into its final size before highlighting it.
+      t = window.setTimeout(() => { if (canStart(key)) drive(OUTPUTS_TOUR, key) }, 700)
+    }, 600)
+    return () => { window.clearInterval(iv); window.clearTimeout(t) }
+  }, [ready, onUpload])
 }
