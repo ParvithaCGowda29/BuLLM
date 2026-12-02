@@ -45,6 +45,18 @@ let current: { destroy(): void } | null = null
 // Fired when any tour closes, so screen tours waiting on the opening tour can re-check.
 const TOUR_CLOSED = 'bam-tour-closed'
 
+/** A layer the user is working in is open: a native <dialog> (the file-selection modal), a fixed
+    role=dialog overlay, or a menu (Add files, profile, Admin). No tour starts over one, and one
+    opening ends any running tour (2 Dec 2026, per user: the dimmed walkthrough layer stayed up over
+    the file-selection dialog and blocked the page, and menu items under a tour step can't be clicked). */
+// The driver's own popover has role="dialog": it is the tour, not a blocker.
+const blockerOpen = () => !!document.querySelector('dialog[open], [role="dialog"]:not(.driver-popover), [role="alertdialog"], [role="menu"]')
+
+// The moment such a layer appears, dismiss the running tour so its overlay never dims or blocks it.
+// The part counts as seen (marked at start); it replays from the ? button.
+new MutationObserver(() => { if (current && blockerOpen()) current.destroy() })
+  .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] })
+
 function drive(steps: DriveStep[], seenKey?: string) {
   const avail = steps.filter(s => !s.element || visible(s.element as string))
   if (!avail.length) return false
@@ -55,6 +67,8 @@ function drive(steps: DriveStep[], seenKey?: string) {
     animate: true,
     smoothScroll: true,
     overlayOpacity: 0.55,
+    // Clicking the dimmed backdrop closes the tour: no state the page can't escape with one click.
+    overlayClickBehavior: 'close',
     stagePadding: 6,
     stageRadius: 8,
     popoverClass: 'bam-tour',
@@ -107,7 +121,7 @@ export function useAutoWalkthrough(ready: boolean) {
     marked at start) AND no tour is on screen right now - so a next part never starts behind or before
     the previous one is Done. Listeners re-check on TOUR_CLOSED, and a slow poll covers anchors that
     appear later (the draft, the outputs pane). */
-const canStart = (key: string) => seen(openingKey()) && !seen(key) && !current
+const canStart = (key: string) => seen(openingKey()) && !seen(key) && !current && !blockerOpen()
 
 /** Per-screen tours: auto-start the first time a screen (or Masters) opens, in sequence after whatever
     tour ran before it. Each screen's tour fires once per login. */
