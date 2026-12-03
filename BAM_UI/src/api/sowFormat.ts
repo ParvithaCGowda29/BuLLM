@@ -177,16 +177,15 @@ export const reqPassage = (n: number) => `req-${n}`
 export function renderSowHtml(reqs: RequirementFields[], notes: string[] = []) {
   const item = (k: IsatvonField, n: number, v: string) => {
     const body = CODE_FIELDS.includes(k) ? `<code>${esc(v)}</code>` : esc(k === 'notifications' ? `PARSED · ${v}` : v)
-    return `<li><p data-passage="${reqPassage(n)}"><strong>Requirement ${n}:</strong> ${body}</p></li>`
+    return `<p data-passage="${reqPassage(n)}">${body}</p>`
   }
   return [
     '<h1>Statement of Work — RFQ automation</h1>',
-    '<blockquote><p><strong>Note on this document:</strong> this SOW encloses all requirements within one ISATVON structure: ' +
-      'each of the seven sections below lists every requirement in the order it occurs. ' +
+    '<blockquote><p><strong>Note on this document:</strong> this SOW is ISATVON-tagged, in the order it occurs. ' +
       'Skill and subskill grouping is applied after approval by a separate step.</p></blockquote>',
     ...ISATVON.flatMap(c => [
       `<h2>${SOW_LABELS[c.key]}</h2>`,
-      `<ul>${reqs.map((r, i) => item(c.key, i + 1, r[c.key])).join('')}</ul>`,
+      ...reqs.map((r, i) => item(c.key, i + 1, r[c.key])),
     ]),
     '<h2>Approval</h2>',
     '<p>This Statement of Work is reviewed and approved by the client stakeholder following FDE review and editing in the SOW editor. ' +
@@ -214,10 +213,16 @@ function parseSections(html: string): ParsedRequirement[] {
     const start = h.index! + h[0].length
     const rel = html.slice(start).search(/<h2[\s>]/i)
     const chunk = html.slice(start, rel < 0 ? html.length : start + rel)
-    for (const m of chunk.matchAll(/<strong>\s*Requirement\s+(\d+)\s*:?\s*<\/strong>([\s\S]*?)<\/p>/gi)) {
-      const n = Number(m[1])
+    // Items are plain SOW paragraphs: the i-th paragraph under every heading is item i. Documents saved with
+    // "Requirement N:" labels inside the sections still read back by their number.
+    const labelled = [...chunk.matchAll(/<strong>\s*Requirement\s+(\d+)\s*:?\s*<\/strong>([\s\S]*?)<\/p>/gi)]
+    const items = labelled.length
+      ? labelled.map(m => ({ n: Number(m[1]), raw: m[2]! }))
+      : [...chunk.matchAll(/<p([^>]*)>([\s\S]*?)<\/p>/g)]
+        .filter(m => /data-passage/.test(m[1]!) || text(m[2]!)).map((m, i) => ({ n: i + 1, raw: m[2]! }))
+    for (const { n, raw } of items) {
       const fields = byN.get(n) ?? (Object.fromEntries(ISATVON.map(c => [c.key, ''])) as RequirementFields)
-      fields[key] = read0(key, m[2]!)
+      fields[key] = read0(key, raw)
       byN.set(n, fields)
     }
   }

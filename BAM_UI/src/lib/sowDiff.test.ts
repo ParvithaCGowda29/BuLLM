@@ -33,13 +33,14 @@ test('blocks: unchanged, changed, added section and removed block with counts', 
   assert.equal(editCount(counts), 4)
 })
 
-test('SOW format round-trips: rendered requirements parse back exactly', () => {
+test('SOW format round-trips: rendered SOW paragraphs parse back exactly', () => {
   const html = renderSowHtml(RFQ_REQUIREMENTS, ['add freight terms'])
   const parsed = parseRequirements(html)
   assert.equal(parsed.length, RFQ_REQUIREMENTS.length)
   assert.deepEqual(parsed.map(p => p.fields), RFQ_REQUIREMENTS)
   assert.deepEqual(parsed.map(p => p.passageId), RFQ_REQUIREMENTS.map((_, i) => `req-${i + 1}`))
-  assert.ok(!/macro|sub-skill|agent/i.test(html.replace(/no agent or skill grouping/i, '')), 'SOW carries no agent/skill grouping')
+  assert.ok(!/Requirement\s+\d/i.test(html), 'no Requirement labels')
+  assert.ok(!/macro|sub-skill|agent/i.test(html.replace(/skill and subskill grouping/i, '')), 'SOW carries no agent/skill grouping')
 })
 
 test('parsing picks up human edits and new requirements', () => {

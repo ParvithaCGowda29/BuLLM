@@ -8,7 +8,7 @@ const meta = {
   component: Pane,
   args: {
     id: 'center-title', kicker: 'SOW review and FDE approval', title: 'Scope',
-    children: <p>Requirement 1 · Parse the RFQ package and list every requested part with quantity and due date.</p>,
+    children: <p>SOW paragraph 1 · Parse the RFQ package and list every requested part with quantity and due date.</p>,
   },
   argTypes: { title: { control: 'text' }, kicker: { control: 'text' }, actions: { control: false }, footer: { control: false }, children: { control: false } },
   decorators: [Story => <div style={{ height: 320, display: 'flex' }}><Story /></div>],

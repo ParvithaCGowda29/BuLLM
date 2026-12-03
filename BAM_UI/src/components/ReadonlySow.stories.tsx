@@ -3,7 +3,7 @@ import { ReadonlySow } from './sow'
 
 // ReadonlySow: the approved SOW rendered read-only; `highlight` marks and scrolls to one requirement passage.
 const req = (n: number, title: string, lines: [string, string][]) =>
-  `<h2 data-passage="req-${n}">Requirement ${n}</h2><p><strong>${title}</strong></p><ul>${lines.map(([k, v]) => `<li><p><strong>${k}:</strong> ${v}</p></li>`).join('')}</ul>`
+  `<p data-passage="req-${n}"><strong>${title}</strong></p><ul>${lines.map(([k, v]) => `<li><p><strong>${k}:</strong> ${v}</p></li>`).join('')}</ul>`
 
 const SOW_HTML = [
   '<p>This Statement of Work covers the RFQ-2026-0147 quote automation for Meridian Industrial.</p>',

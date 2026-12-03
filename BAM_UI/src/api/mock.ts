@@ -359,12 +359,12 @@ export function createMockApi({ speed = 1 } = {}): BamApi {
       { ms: 1600, work: () => {
         // Parse the ISATVON blocks of the APPROVED SOW (human edits included), then cluster into agents/skills.
         const reqs = parseRequirements(sow.html)
-        if (!reqs.length) throw new Error('No "Requirement N" ISATVON blocks found in the approved SOW. Reopen the SOW to fix the document.')
+        if (!reqs.length) throw new Error('No ISATVON paragraphs found in the approved SOW. Reopen the SOW to fix the document.')
         rows = reqs.map(({ n, passageId, fields }) => ({
           id: `SK-${String(n).padStart(3, '0')}`, ...clusterRequirement(n, fields), passageId, passageExcerpt: fields.instructions,
           fields: { ...fields }, original: { ...fields }, errors: validateRow(fields), status: 'PARSED' as const,
         }))
-        return `${reqs.length} requirements parsed; ${new Set(rows.map(r => r.agent)).size} skills, ${rows.length} subskills`
+        return `${reqs.length} SOW paragraphs parsed; ${new Set(rows.map(r => r.agent)).size} skills, ${rows.length} subskills`
       } },
       { ms: 800, work: () => { s.skills = rows; s.skillsRevision++; return `${rows.length} rows synced to the skill grid` } },
     ])

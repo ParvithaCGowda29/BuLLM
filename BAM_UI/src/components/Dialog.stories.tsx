@@ -9,7 +9,7 @@ const meta = {
   component: Dialog,
   args: {
     open: true, title: 'SOW passage', onClose: fn(),
-    children: <p>Requirement 4 · Cost each PCBA from the BOM and the machine hour rates, then route the quote for approval.</p>,
+    children: <p>SOW paragraph 4 · Cost each PCBA from the BOM and the machine hour rates, then route the quote for approval.</p>,
     footer: <button className="btn btn-secondary">Close</button>,
   },
   argTypes: { open: { control: 'boolean' }, children: { control: false }, footer: { control: false } },

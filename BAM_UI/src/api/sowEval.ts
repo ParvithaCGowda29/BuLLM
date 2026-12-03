@@ -7,9 +7,9 @@ import { parseRequirements } from './sowFormat.ts'
 export const SIMULATED_JUDGE = 'Simulated judge'
 
 export const JUDGE_CRITERIA = [
-  { key: 'faithfulness', label: 'Faithful to the RAG context', rubric: 'Every requirement is supported by the retrieved discovery context; nothing is invented.' },
-  { key: 'coverage', label: 'Covers the discovery requirements', rubric: 'Each need found in the source documents appears as a requirement.' },
-  { key: 'clarity', label: 'Clear and actionable', rubric: 'An engineer can build each requirement without asking follow-up questions.' },
+  { key: 'faithfulness', label: 'Faithful to the RAG context', rubric: 'Every SOW paragraph is supported by the retrieved discovery context; nothing is invented.' },
+  { key: 'coverage', label: 'Covers the discovery needs', rubric: 'Each need found in the source documents appears as a SOW paragraph.' },
+  { key: 'clarity', label: 'Clear and actionable', rubric: 'An engineer can build each SOW paragraph without asking follow-up questions.' },
 ] as const
 
 const PLACEHOLDER = /\b(TBD|TODO|TBC|lorem|xxx|to be (decided|confirmed)|n\/a)\b|\?\?/i
@@ -32,11 +32,11 @@ export function ruleChecks(html: string, validate: (f: IsatvonField, v: string) 
   const total = reqs.length * ISATVON.length
   const approval = /<h2[^>]*>\s*Approval/i.test(html)
   const metrics: SowMetric[] = [
-    { key: 'completeness', label: 'ISATVON completeness', method: 'rule', score: pct(filled, total), detail: `${filled} of ${total} fields filled across ${reqs.length} requirements` },
+    { key: 'completeness', label: 'ISATVON completeness', method: 'rule', score: pct(filled, total), detail: `${filled} of ${total} fields filled across ${reqs.length} SOW paragraphs` },
     { key: 'validity', label: 'Contract validity', method: 'rule', score: pct(valid, filled), detail: `${valid} of ${filled} filled fields pass the ISATVON contract validator` },
     { key: 'specificity', label: 'No open placeholders', method: 'rule', score: pct(specific, filled), detail: `${filled - specific} field${filled - specific === 1 ? '' : 's'} with TBD/TODO-style placeholders` },
     { key: 'structure', label: 'SOW format', method: 'rule', score: reqs.length && approval ? 100 : reqs.length ? 50 : 0,
-      detail: !reqs.length ? 'No "Requirement N" blocks found' : approval ? `${reqs.length} requirement blocks and an Approval clause` : 'Approval clause is missing' },
+      detail: !reqs.length ? 'No ISATVON paragraphs found' : approval ? `${reqs.length} SOW paragraphs and an Approval clause` : 'Approval clause is missing' },
   ]
   return { metrics, findings }
 }
@@ -129,7 +129,7 @@ export function simulatedContextJudge(req: ContextJudgeRequest): ContextJudgeRes
     findings.push({ area: 'Detail Level', text: `Jev: Information depth is limited (expected level ${detail.toFixed(1)}/3)`, severity: 'warning' })
   }
   if (coverage < 0.6) {
-    findings.push({ area: 'Coverage', text: `Jev: Key operational requirements (inputs, tech stack, or rules) are missing in the IP data`, severity: 'warning' })
+    findings.push({ area: 'Coverage', text: `Jev: Key operational details (inputs, tech stack, or rules) are missing in the IP data`, severity: 'warning' })
   }
   if (gap > 0.4) {
     findings.push({ area: 'Ambiguity', text: `Jev: Potential ambiguities or undefined parameters detected in discovery facts`, severity: 'warning' })

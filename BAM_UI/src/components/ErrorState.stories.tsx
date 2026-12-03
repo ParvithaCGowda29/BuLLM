@@ -6,7 +6,7 @@ const meta = {
   title: 'Components/ErrorState',
   tags: ['autodocs'],
   component: ErrorState,
-  args: { title: 'Requirement extraction failed', children: 'The approved SOW has no Requirement blocks to extract.' },
+  args: { title: 'SOW extraction failed', children: 'The approved SOW has no ISATVON paragraphs to extract.' },
   argTypes: { children: { control: 'text' }, action: { control: false } },
 } satisfies Meta<typeof ErrorState>
 export default meta
