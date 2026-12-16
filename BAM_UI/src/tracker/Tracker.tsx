@@ -89,10 +89,11 @@ function TrackerSubtaskRow({ stage, currentScreen }: { stage: TrackerItem; curre
             <button key={s.id} data-screen={s.id} className={`chip s-${st} ${prev ? 'prev' : ''} ${selected === s.id ? 'on' : ''} ${currentScreen === s.id ? 'current' : ''}`}
               aria-pressed={selected === s.id} aria-current={currentScreen === s.id ? 'page' : undefined}
               title={`${STATUS_LABEL[st]}${prev ? ' (from previous run)' : ''}. ${DONE_RULE[s.id]}`}
-              aria-label={`${s.label}${s.optional ? ' (optional)' : ''}. ${prev ? 'From previous run' : STATUS_LABEL[st]}. ${DONE_RULE[s.id]}`}
+              aria-label={`${s.label}${s.optional ? ' (optional)' : ''}${s.comingSoon ? ' (Coming soon)' : ''}. ${prev ? 'From previous run' : STATUS_LABEL[st]}. ${DONE_RULE[s.id]}`}
               onClick={() => { setTracker({ selected: selected === s.id ? null : s.id }); goScreen(s.id) }}>
               <span className="chip-num" aria-hidden><Icon name={s.icon} size={12} /></span>
               <span className="chip-label" aria-hidden>{s.label}</span>
+              {s.comingSoon && <span className="pill tone-muted" aria-hidden>Coming soon</span>}
               {prev ? <span className="chip-prev">from previous run</span> : <StatusGlyph status={st} />}
             </button>
           )

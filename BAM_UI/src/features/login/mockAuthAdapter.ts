@@ -7,7 +7,7 @@ export type SignInResult = { ok: true; email: string } | { ok: false; reason: 'i
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const DEMO_EMAIL = 'digibull@gmail.com'
+const DEMO_EMAIL = 'demo@digibull.ai'
 const DEMO_PASSWORD = 'digibull123'
 
 export async function signInRequest(email: string, password: string): Promise<SignInResult> {
