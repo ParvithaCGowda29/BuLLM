@@ -26,6 +26,6 @@ export function consumeFromPipeline(){const url=new URL(location.href);if(url.se
 // Demo sign-in: one fixed credential for the hosted demo (30 Nov 2026, per user). Only this email + password
 // signs in, in dev and production builds alike. The password is never stored, logged or echoed. Replace with the real backend call.
 export const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DEMO_EMAIL='digibull@gmail.com';
+const DEMO_EMAIL='demo@digibull.ai';
 const DEMO_PASSWORD='digibull123';
 export async function signInRequest(email:string,password:string):Promise<{ok:true}|{ok:false;reason:'invalid'|'unavailable'}>{await new Promise(r=>setTimeout(r,700));return email.trim().toLowerCase()===DEMO_EMAIL&&password===DEMO_PASSWORD?{ok:true}:{ok:false,reason:'invalid'}}
