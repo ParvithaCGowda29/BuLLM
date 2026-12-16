@@ -96,7 +96,7 @@ function ProfileMenu() {
       </button>
       <div id="profile-menu" className="profile-menu" hidden={!open}>
         <p className="profile-who"><span className="muted xs">Signed in as</span><strong>{email ?? '—'}</strong></p>
-        <button className="profile-item" onClick={() => { setOpen(false); switchToMasters() }}><Icon name="db" size={14} />Shift to Masters</button>
+        <button className="profile-item" onClick={() => { setOpen(false); switchToMasters() }}><Icon name="db" size={14} />Switch to Knowledge base</button>
         <button className="profile-item" onClick={() => { setOpen(false); shiftToAdmin() }}><Icon name="shield" size={14} />Shift to Admin</button>
         <button className="profile-item" onClick={() => { setOpen(false); signOut() }}><Icon name="logout" size={14} />Sign out</button>
       </div>

@@ -151,7 +151,7 @@ export function GoalCapture() {
   }
   return <div className={`goal${exit ? ' goal-exit' : ''}`}>
     <h3 className="goal-head">Name the agent and let the <img src={bull} alt="BuLLM" className="goal-bull" /> build it</h3>
-    <p className="goal-lede">Type the goal. BuLL does the rest.</p>
+    <p className="goal-lede">Type the goal. BuLLM does the rest.</p>
     <div className="goal-box" ref={boxRef} data-tour="goal">
       {value === GOAL_PREFIX && <div className="goal-ghost" aria-hidden><span className="goal-ghost-pre">{GOAL_PREFIX}</span><span className="goal-ghost-tail">{example}</span></div>}
       <textarea ref={ta} className="goal-input" rows={1} value={value} aria-label="Agent goal"
@@ -194,6 +194,7 @@ export function GoalExpansion() {
         <dd contentEditable suppressContentEditableWarning spellCheck role="textbox" aria-label={`${k === 'N' ? 'Notify' : SECTION[k]} (editable)`}
           onBlur={e => save(k, e.currentTarget.innerText)}>{plain(draft.sections[k])}</dd></div>)}</dl>
       <p>Add your files on the left and I'll take it from there.</p>
+      <p className="muted xs">Powered by ISATVON prompt framework</p>
     </div></div></div>
   </>
 }
