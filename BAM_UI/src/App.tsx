@@ -204,7 +204,7 @@ function Workbench() {
       </PanesContext.Provider>
     </>
   }
-  const title = global ? 'Masters' : screenLabel(screen!.id)
+  const title = global ? 'Knowledge base' : screenLabel(screen!.id)
   const hint = global ? 'Admin' : screen!.item.description
   // One primary action, pinned below the body; a footer that renders nothing (Review while waiting) draws no bar.
   const foot = screen && FOOT[screen.id] && (info?.state !== 'locked' || templateReady) ? FOOT[screen.id]({ snap, info }) : null
