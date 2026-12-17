@@ -20,7 +20,7 @@ export function LoginPage() {
   const [fromMasters] = useState(consumeFromMasters)
 
   return (<>
-    {fromMasters && <div className="login-banner" role="status"><Icon name="info" size={14} />Your Masters session has ended - sign in to continue to Pipeline.</div>}
+    {fromMasters && <div className="login-banner" role="status"><Icon name="info" size={14} />Your Knowledge base session has ended - sign in to continue to Pipeline.</div>}
     <main className={`login-page${fromMasters ? ' has-banner' : ''}`}>
       <div className="login-card">
         <Showcase />

@@ -22,28 +22,28 @@ export function MastersPage() {
   const [focus] = useState(() => decodeURIComponent(location.hash.slice(1)))
   useEffect(() => { if (focus) document.getElementById(focus)?.scrollIntoView({ block: 'center' }) }, [focus])
   const readme = () => [
-    '# BAM Masters', '', 'EXAMPLE fixture data (Manufacturing_Masters_v0.2.xlsx). Masters drive every workflow.', '',
+    '# BAM Knowledge base', '', 'EXAMPLE fixture data (Manufacturing_Masters_v0.2.xlsx). Knowledge base drives every workflow.', '',
     '| Master | Records | Editable |', '|---|---|---|',
     ...MASTERS.map(m => `| ${m.name} | ${m.records} | ${m.editable ? 'Yes' : 'Frozen: add a new version instead'} |`), '',
   ].join('\n')
   const exportReadme = () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([readme()], { type: 'text/markdown' })); a.download = 'BAM-Masters-README.md'; a.click(); URL.revokeObjectURL(a.href)
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([readme()], { type: 'text/markdown' })); a.download = 'BAM-Knowledge-base-README.md'; a.click(); URL.revokeObjectURL(a.href)
   }
   return (
     <div className="rag">
       <div className="rag-col">
         <header className="v3-head">
-          <h2 id="center-title" tabIndex={-1}>Masters <span className="tag example-tag">EXAMPLE fixture</span></h2>
-          <p className="muted sm">Masters drive every workflow. Filetype is frozen: change it by adding a new version, never by editing.</p>
+          <h2 id="center-title" tabIndex={-1}>Knowledge base <span className="tag example-tag">EXAMPLE fixture</span></h2>
+          <p className="muted sm">Knowledge base drives every workflow. Filetype is frozen: change it by adding a new version, never by editing.</p>
         </header>
-        <Kpis label="Masters summary" items={[
-          { value: MASTERS.length, label: 'Masters' },
+        <Kpis label="Knowledge base summary" items={[
+          { value: MASTERS.length, label: 'Knowledge base' },
           { value: MASTER_SUMMARIES.org.length, label: 'Org records' },
           { value: MASTER_SUMMARIES.rules.length, label: 'Rules' },
           { value: MASTERS.filter(m => !m.editable).length, label: 'Frozen' },
         ]} />
         <section className="v3-card table-card" aria-labelledby="ms-title">
-          <h3 id="ms-title" className="sr-only">Masters</h3>
+          <h3 id="ms-title" className="sr-only">Knowledge base</h3>
           <div className="scroll-box">
             <table className="table v3-table">
               <thead><tr><th scope="col">Master</th><th scope="col">Records</th><th scope="col">Editable</th></tr></thead>

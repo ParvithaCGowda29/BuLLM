@@ -627,7 +627,7 @@ export function CogneePreflightCockpit() {
             onClick={() => setActiveTab('masters')}
           >
             <Icon name="db" size={12} />
-            <span>Client Masters (BAM 0.2 + ISATVON 1.4)</span>
+            <span>Client Knowledge base (BAM 0.2 + ISATVON 1.4)</span>
             <span className="tab-pill">5 Masters</span>
           </button>
 

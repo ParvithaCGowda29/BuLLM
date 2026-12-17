@@ -122,9 +122,9 @@ export function SyncView() {
       <header className="dc-head"><div className="dc-head-text"><h2 id="center-title" tabIndex={-1}>Sync Knowledge base</h2><p className="muted sm">Sync Knowledge base for context extraction.</p></div></header>
       <ol className="sync-flow" aria-label="Direction"><li>Knowledge base</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Context Engine</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Extracted context</li></ol>
       <ul className="dc-list">
-        {MASTERS.map(m => <li key={m.name}><Icon name={m.icon} size={15} /><div><strong>{m.name}</strong><span className="muted xs">{m.n} reference records · EXAMPLE masters{m.version ? ` · version ${m.version}` : ''}</span></div><span className={`dc-pill ${m.connected ? 'tone-ok' : ''}`}>{m.connected ? 'Connected' : 'Not connected'}</span></li>)}
+        {MASTERS.map(m => <li key={m.name}><Icon name={m.icon} size={15} /><div><strong>{m.name}</strong><span className="muted xs">{m.n} reference records · EXAMPLE knowledge base{m.version ? ` · version ${m.version}` : ''}</span></div><span className={`dc-pill ${m.connected ? 'tone-ok' : ''}`}>{m.connected ? 'Connected' : 'Not connected'}</span></li>)}
       </ul>
-      <p className="muted xs">Masters are not synced from here yet, so nothing is marked synced. The masters stay unchanged.</p>
+      <p className="muted xs">The knowledge base is not synced from here yet, so nothing is marked synced. The knowledge base stays unchanged.</p>
       <section className="std-card" aria-labelledby="sync-ex">
         <h3 id="sync-ex">Context extraction</h3>
         {!s.runId ? <p className="muted sm">No run yet. It starts from Start in Upload.</p> : <ul className="dc-list">
