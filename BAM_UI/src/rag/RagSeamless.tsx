@@ -119,8 +119,8 @@ export function SyncView() {
   const steps = s.steps.filter(x => x.key === 'extract' || x.key === 'graph')
   return (
     <section className="dc rag-fit" aria-labelledby="center-title">
-      <header className="dc-head"><div className="dc-head-text"><h2 id="center-title" tabIndex={-1}>Sync Admin Masters</h2><p className="muted sm">Sync Admin Masters for context extraction.</p></div></header>
-      <ol className="sync-flow" aria-label="Direction"><li>Admin Masters</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Context Engine</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Extracted context</li></ol>
+      <header className="dc-head"><div className="dc-head-text"><h2 id="center-title" tabIndex={-1}>Sync Knowledge base</h2><p className="muted sm">Sync Knowledge base for context extraction.</p></div></header>
+      <ol className="sync-flow" aria-label="Direction"><li>Knowledge base</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Context Engine</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Extracted context</li></ol>
       <ul className="dc-list">
         {MASTERS.map(m => <li key={m.name}><Icon name={m.icon} size={15} /><div><strong>{m.name}</strong><span className="muted xs">{m.n} reference records · EXAMPLE masters{m.version ? ` · version ${m.version}` : ''}</span></div><span className={`dc-pill ${m.connected ? 'tone-ok' : ''}`}>{m.connected ? 'Connected' : 'Not connected'}</span></li>)}
         <li><Icon name="lock" size={15} /><div><strong>Filetype</strong><span className="muted xs">Private reference · FDE cannot edit</span></div><span className="dc-pill tone-info">Read-only</span></li>
@@ -144,7 +144,7 @@ export function SyncFooter() {
   const extract = stepStatus(s, 'extract')
   const exFailed = s.steps.slice(0, 2).find(x => x.status === 'failed')
   const reason = !s.runId ? 'No context run yet' : exFailed ? `${exFailed.label} failed: retry it in Parse` : extract !== 'done' ? 'The Context Engine is still extracting the context' : undefined
-  return <Foot title="Admin Masters remain unchanged" line={reason ? undefined : graph === 'done' ? 'Context extracted · graph built' : 'Context extracted · Index and Schema run automatically next'}>
+  return <Foot title="Knowledge base remains unchanged" line={reason ? undefined : graph === 'done' ? 'Context extracted · graph built' : 'Context extracted · Index and Schema run automatically next'}>
     <GateButton icon="tb-refresh" {...tips('2.5', 'Start')} reason={reason} onClick={() => { ragPipeline.markContextStarted(); goScreen('2.1') }}>Start</GateButton></Foot>
 }
 /** Index and Schema are automated: status only, and Retry in place of the action while a Context step has failed. */
