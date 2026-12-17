@@ -256,3 +256,23 @@ html[data-fs-landing] .assist .as-compose { animation: fs-fade 140ms linear 700m
 .goal-part-empty .goal-part-value { color: var(--muted); }
 /* Hero stage: the cards row hugs the same 660px centered width as the goal box. */
 html[data-upload-stage="1"] .shell[data-screen="1.1"] .goal-parts { width: 100%; max-width: 660px; margin-inline: auto; }
+
+/* ---- "Powered by ISATVON" tag (17 Dec 2026, per user): the credit under the ISATVON draft is a colour tag with a
+   soft border that drifts blue → orange → blue, and the isatvon.ai link sits beside it. The palette is the same
+   brand blue/orange used across this file, and the drift stops under prefers-reduced-motion. ---- */
+.goal-badge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 2px 0 0; }
+.goal-badge { position: relative; display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 99px;
+  background: var(--bl-blue-soft); color: var(--bl-blue); font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.goal-badge b { margin-left: 4px; font-weight: 700; letter-spacing: .02em; }
+.goal-badge::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; opacity: .7;
+  background: linear-gradient(110deg, var(--bl-blue) 0%, var(--bl-orange) 26%, var(--bl-blue) 52%, var(--bl-orange) 78%, var(--bl-blue) 100%);
+  background-size: 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  animation: goal-badge-border 7s linear infinite; }
+@keyframes goal-badge-border { from { background-position: 0% 50%; } to { background-position: -300% 50%; } }
+.goal-badge-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--bl-blue);
+  text-decoration: none; }
+.goal-badge-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.goal-badge-link:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .goal-badge::before { animation: none; } }

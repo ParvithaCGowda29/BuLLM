@@ -194,7 +194,10 @@ export function GoalExpansion() {
         <dd contentEditable suppressContentEditableWarning spellCheck role="textbox" aria-label={`${k === 'N' ? 'Notify' : SECTION[k]} (editable)`}
           onBlur={e => save(k, e.currentTarget.innerText)}>{plain(draft.sections[k])}</dd></div>)}</dl>
       <p>Add your files on the left and I'll take it from there.</p>
-      <p className="muted xs">Powered by ISATVON prompt framework</p>
+      <p className="goal-badge-row">
+        <span className="goal-badge">Powered by <b>ISATVON</b></span>
+        <a className="goal-badge-link" href="https://isatvon.ai" target="_blank" rel="noopener noreferrer">isatvon.ai<Icon name="link" size={12} /></a>
+      </p>
     </div></div></div>
   </>
 }
