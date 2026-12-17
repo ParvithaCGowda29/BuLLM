@@ -13,7 +13,11 @@ const appUrl=(app:HostedApp):string=>(Object.values(APP_PORTS) as string[]).incl
 export const PIPELINE_URL=appUrl('bam');
 export const MASTERS_URL=appUrl('masters');
 export type Session={name:string};
-export function getSession():Session|null{try{const name=sessionStorage.getItem(KEY)??localStorage.getItem(KEY);return name?{name}:null}catch{return null}}
+// Sign-in wall removed 17 Dec 2026 at her request: Admin opens straight into the app. A stored session still
+// names the user; with none stored the demo user stands in. To bring the login back, return null when nothing
+// is stored and the /login gate in main.tsx takes over again.
+const AUTO_NAME='demo@digibull.ai';
+export function getSession():Session|null{try{return {name:(sessionStorage.getItem(KEY)??localStorage.getItem(KEY))||AUTO_NAME}}catch{return {name:AUTO_NAME}}}
 export function startSession(email:string,keep:boolean){try{(keep?localStorage:sessionStorage).setItem(KEY,email)}catch{/* storage blocked */}}
 export function clearSession(){try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch{/* storage blocked */}}
 /** Logout: own login page, no banner. */
