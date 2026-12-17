@@ -32,7 +32,7 @@ if (fromMasters()) clear()
 export const useSession = () =>
   useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb) } }, () => email)
 
-/** Current signed-in email outside React (the walkthrough keys its once-per-login flags on it). */
+/** Current signed-in email outside React. */
 export const sessionEmail = () => email
 
 export function startSession(user: string, keep: boolean) {

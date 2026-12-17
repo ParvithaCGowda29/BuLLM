@@ -9,7 +9,6 @@ import { useStatuses } from '../tracker/useTrackerStore'
 import { shiftToAdmin, signOut, switchToMasters, useSession } from '../features/login/session'
 import { AutoChip, HitlChip, Icon, Tip, fmtFull, fmtTime } from './ui'
 import { AppSettingsModal } from './AppSettingsModal'
-import { startMastersTour, startScreenTour, startWalkthrough } from '../walkthrough/tour'
 import { BrandLockup } from './BrandLockup'
 import { UploadFilesBlock } from '../steps/UploadPanes'
 
@@ -63,7 +62,6 @@ export function TopBar({ syncedAt, offline }: { snap?: Snapshot; syncedAt: numbe
           ))}
         </fieldset>
         <span id="env-hint" className="sr-only">View context, not a deploy</span>
-        <button className="icon-btn" onClick={() => { if (global) startMastersTour(); else if (id) startScreenTour(id); else startWalkthrough() }} aria-label="Take a tour" title="Take a tour of this screen"><Icon name="question" /></button>
         <button className="icon-btn" data-tour="theme" aria-pressed={theme === 'light'} onClick={() => setUi({ theme: theme === 'dark' ? 'light' : 'dark' })}
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} />

@@ -26,7 +26,6 @@ import { ragPipeline, useRag } from './rag/ragPipeline.ts'
 import { evidenceStatuses, previousRun } from './tracker/evidence.ts'
 import { useApprovals } from './lib/approvals'
 import { setTracker } from './tracker/useTrackerStore'
-import { useAutoWalkthrough, useAfterGoalWalkthrough, useOutputsWalkthrough, useScreenWalkthrough } from './walkthrough/tour'
 import { prerequisite } from './lib/prereq'
 import { getDrafts } from './lib/drafts'
 import { LoginPage } from './features/login/LoginPage'
@@ -154,13 +153,6 @@ function Workbench() {
     el.querySelectorAll('.pane-body, .rag').forEach(x => { x.scrollTop = 0 })
   }, [screen?.id, global])
   useTrackerEvidence(snap)
-  // One continuous walkthrough (2 Dec 2026, per user): the opening tour starts once per login; each next
-  // part (after-goal draft, then every screen on first open) starts only after the previous one is Done -
-  // never overlapping, each once per login. Every part replays on demand from the ? in the top bar.
-  useAutoWalkthrough(!!snap && screen?.id === '1.1')
-  useScreenWalkthrough(!!snap, screen?.id, !!global)
-  useOutputsWalkthrough(!!snap, screen?.id === '1.1')
-  useAfterGoalWalkthrough(!!snap, screen?.id === '1.1')
   Step3.useRunHistory(snap)
   // Pane geometry never changes with the stage (21 Oct 2026, per user): only the person collapses or opens a pane.
   // Internal diagnostics (scan, quarantine, file detail) have no FDE role in this build: old URLs open Upload.
