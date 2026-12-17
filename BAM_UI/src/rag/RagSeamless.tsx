@@ -105,13 +105,13 @@ export function QualityFooter({ snap }: { snap: Snapshot }) {
 // ---- Sync ------------------------------------------------------------------------------------------------------
 /** Admin Masters → Context Engine → extracted context. The master rows are EXAMPLE values (all shown connected, per
  *  user); nothing is ever marked synced. The context extraction rows show the real states of the current run. The
- *  masters are read-only here and private Filetype records are never shown. */
+ *  masters are read-only here. */
 // EXAMPLE record counts for the Sync rows (per user, 15 Oct 2026); every master shown as connected.
 const MASTERS: { name: string; icon: string; n: number; connected: boolean; version?: string }[] = [
   { name: 'Organization', icon: 'tb-table', n: 7, connected: true },
   { name: 'Rules', icon: 'tb-table', n: 8, connected: true },
-  { name: 'Agents & Skills', icon: 'tb-table', n: 23, connected: true },
-  { name: 'Tooling', icon: 'tb-table', n: 11, connected: true },
+  { name: 'Skills', icon: 'tb-table', n: 23, connected: true },
+  { name: 'Tools', icon: 'tb-table', n: 11, connected: true },
 ]
 const STEP_PILL: Record<string, [string, string]> = { queued: ['Queued', ''], running: ['Extracting', 'tone-info'], done: ['Completed', 'tone-ok'], failed: ['Failed', 'tone-err'] }
 export function SyncView() {
@@ -123,7 +123,6 @@ export function SyncView() {
       <ol className="sync-flow" aria-label="Direction"><li>Knowledge base</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Context Engine</li><li aria-hidden><Icon name="chevron" size={12} /></li><li>Extracted context</li></ol>
       <ul className="dc-list">
         {MASTERS.map(m => <li key={m.name}><Icon name={m.icon} size={15} /><div><strong>{m.name}</strong><span className="muted xs">{m.n} reference records · EXAMPLE masters{m.version ? ` · version ${m.version}` : ''}</span></div><span className={`dc-pill ${m.connected ? 'tone-ok' : ''}`}>{m.connected ? 'Connected' : 'Not connected'}</span></li>)}
-        <li><Icon name="lock" size={15} /><div><strong>Filetype</strong><span className="muted xs">Private reference · FDE cannot edit</span></div><span className="dc-pill tone-info">Read-only</span></li>
       </ul>
       <p className="muted xs">Masters are not synced from here yet, so nothing is marked synced. The masters stay unchanged.</p>
       <section className="std-card" aria-labelledby="sync-ex">
