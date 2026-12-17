@@ -66,7 +66,7 @@ export function screenNote(f: AssistantFacts): string {
     case '1.9': return !snap.ingestion ? 'Nothing to parse yet. It starts from Start in Upload.' : 'Standardized files are ready. Parse extracts the text, tables and document structure needed by Context.'
     case '1.4': return snap.ingestion ? 'Review confirms that files are accepted and parsed. This is not SOW approval.' : 'No files handed on yet. Standardize the uploads first.'
     case '1.6': return 'Connectors are optional. Add a source if documents live outside your files.'
-    case '2.5': return 'I sync Admin Masters so the Context Engine can extract context. The masters stay unchanged.'
+    case '2.5': return 'I sync the Knowledge base so the Context Engine can extract context. The masters stay unchanged.'
     case '2.1': {
       const st = f.rag?.steps ?? []
       if (!f.rag?.runId) return 'No context run yet. It starts from Start in Upload.'

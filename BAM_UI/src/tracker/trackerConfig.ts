@@ -64,7 +64,7 @@ export const TRACKER_ITEMS: readonly TrackerItem[] = [
   screen('1.3', '1', 'File detail', 'file', '/ingestion/file', 'Internal diagnostics: one stored file.', { hidden: true, internal: true, navAs: '1.1' }),
 
   stage('2', 'Context', 'tb-git-branch', 'Sync Admin Masters, index the context graph, review the schema and verify answers.'),
-  screen('2.5', '2', 'Sync', 'tb-refresh', '/context/sync', 'Sync Admin Masters for context extraction.', { mode: 'hitl' }),
+  screen('2.5', '2', 'Sync', 'tb-refresh', '/context/sync', 'Sync Knowledge base for context extraction.', { mode: 'hitl' }),
   screen('2.1', '2', 'Index', 'tb-search', '/rag/graph', 'Graph nodes · current graph explorer.', { mode: 'automated' }),
   screen('2.2', '2', 'Mind', 'tb-schema', '/rag/schemas', 'Coming soon. Reserved screen. The editor is in Workbench > Template.', { mode: 'automated', optional: true, comingSoon: true }),
   screen('2.3', '2', 'Verify', 'tb-shield-check', '/rag/quality', 'Context testing · Questions only.', { mode: 'hitl' }),

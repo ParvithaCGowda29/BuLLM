@@ -20,7 +20,7 @@ export const ACTION_TIPS: Record<string, Partial<Record<ActionWord, Copy>>> = {
     Edit: { tip: "I'll let you fix or remove files and change their classification before approving." },
     Approve: { tip: "I'll confirm the document set and start the Context stage." },
   },
-  '2.5': { Start: { tip: "I'll sync the latest Admin Masters, then build the knowledge. I'll ask you to check it on Verify." } },
+  '2.5': { Start: { tip: "I'll sync the latest Knowledge base, then build the knowledge. I'll ask you to check it on Verify." } },
   '2.4': { Start: { tip: "I'll generate the statement of work from this context, then open Scope." } },
   '2.3': {
     Start: { tip: "I'll test the context with the sample questions before you approve it.', running: 'I'm testing the sample questions against the context…" },
