@@ -628,7 +628,7 @@ export function CogneePreflightCockpit() {
           >
             <Icon name="db" size={12} />
             <span>Client Knowledge base (BAM 0.2 + ISATVON 1.4)</span>
-            <span className="tab-pill">5 Masters</span>
+            <span className="tab-pill">5 tables</span>
           </button>
 
           <button
